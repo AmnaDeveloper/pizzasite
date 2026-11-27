@@ -72,7 +72,7 @@ export default function SizeValueChart({ item }: { item: MenuItem }) {
           {rows.map((r) => {
             const isBest = r.centsPerSqIn === best;
             return (
-              <tr key={r.size} className={isBest ? 'bg-brand-soft/60' : undefined}>
+              <tr key={r.size} className={isBest ? 'bg-navy-soft' : undefined}>
                 <th scope="row" className="whitespace-nowrap px-4 py-3.5 text-left font-semibold text-ink">
                   {r.size}
                   <span className="ml-1.5 text-[13px] font-medium text-ink-muted">

@@ -1,15 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, BadgeCheck, Car, Layers, Maximize2, ReceiptText, Star } from 'lucide-react';
+import { ArrowRight, Calculator, Car, HandCoins, Layers, Maximize2, MessageSquareWarning, ReceiptText, ShieldCheck, Star } from 'lucide-react';
 import HeroSection from '@/components/HeroSection';
 import MenuGuideSection from '@/components/MenuGuideSection';
 import SectionHeading from '@/components/SectionHeading';
 import PostCard from '@/components/PostCard';
-import FaqAccordion from '@/components/FaqAccordion';
 import LastUpdated from '@/components/LastUpdated';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
+import { MontserratScope } from '@/components/menu-pages/ui';
+import { REWARD_PER_ORDER } from '@/components/menu-pages/extras';
 import SizeValueChart, { sizeValueRows } from '@/components/SizeValueChart';
 import { generatePageSEO } from '@/lib/seo-config';
 import { faqSchema, priceListSchema } from '@/lib/seo/schema';
@@ -57,6 +58,61 @@ const SMALL_TO_XL_SAVING =
 const MEDIUM_TO_LARGE_MORE_FOOD =
   mediumRow && largeRow ? Math.round((largeRow.area / mediumRow.area - 1) * 100) : 0;
 
+/*
+ * Crusts and the sizes each one is sold in, read from the menu data. The
+ * extra large is priced on New York Style (the cheese pizza's 16-inch row).
+ */
+const DIAMETERS: Record<string, number> = { Small: 10, Medium: 12, Large: 14, 'Extra Large': 16 };
+const HAND = getMenuItem('hand-tossed-build-your-own');
+const THIN = getMenuItem('thin-crust-build-your-own');
+const PAN = getMenuItem('pan-pizza-build-your-own');
+const NY_XL = VALUE_ITEM?.sizes.find((x) => x.name === 'Extra Large');
+const sizeList = (names: string[]) =>
+  names.map((n) => `${DIAMETERS[n]}″ ${n.toLowerCase()}`).join(', ');
+const cheapest = (sizes: { name: string; price: number; verified?: boolean }[]) =>
+  sizes.reduce((a, b) => (b.price < a.price ? b : a));
+const CRUSTS = [
+  HAND && {
+    name: 'Hand Tossed',
+    href: `/menus-prices/${HAND.slug}`,
+    sizes: sizeList(HAND.sizes.map((x) => x.name)),
+    from: cheapest(HAND.sizes),
+    cal: `${HAND.calories} cal`,
+    calNote: 'slice of a large',
+    body: 'The default crust, and the only one in our price list sold in small, medium and large, so it gives you the most room to size up.',
+  },
+  THIN && {
+    name: 'Crunchy Thin',
+    href: `/menus-prices/${THIN.slug}`,
+    sizes: sizeList(THIN.sizes.map((x) => x.name)),
+    from: cheapest(THIN.sizes),
+    cal: `${THIN.calories} cal`,
+    calNote: 'slice of a large',
+    body: 'Cracker-thin and cut in squares. The lightest slice on the pizza menu, at the same large price as Hand Tossed by our numbers.',
+  },
+  PAN && {
+    name: 'Handmade Pan',
+    href: `/menus-prices/${PAN.slug}`,
+    sizes: sizeList(PAN.sizes.map((x) => x.name)),
+    from: cheapest(PAN.sizes),
+    cal: `${PAN.calories} cal`,
+    calNote: 'slice of a medium',
+    body: 'A thick crust baked in a pan. Sold as a medium only, so when you need more food the answer is a second pizza, not a bigger one.',
+  },
+  NY_XL && VALUE_ITEM && {
+    name: 'New York Style',
+    href: `/menus-prices/${VALUE_ITEM.slug}`,
+    sizes: sizeList(['Extra Large']),
+    from: NY_XL,
+    cal: null,
+    calNote: '',
+    body: 'Thin, wide, foldable slices. Our extra large prices are for this crust, and it is the best value per square inch.',
+  },
+].filter((c): c is NonNullable<typeof c> => Boolean(c));
+const THIN_LARGE = THIN?.sizes.find((x) => x.name === 'Large');
+const HAND_MEDIUM = HAND?.sizes.find((x) => x.name === 'Medium');
+const PAN_MEDIUM = PAN?.sizes.find((x) => x.name === 'Medium');
+
 /**
  * FAQ set is written against the questions people actually type, not against
  * what is convenient to answer. Each one is also emitted as FAQPage structured
@@ -66,7 +122,7 @@ const HOME_FAQS = [
   {
     question: `How much is a large pizza at ${BRAND.name}?`,
     answer:
-      'A large (14-inch) hand-tossed cheese pizza was $13.99, and every large specialty pizza $19.99, at the Columbus, Ohio store we checked on 25 October 2026, before tax. A flat-rate carryout deal, where a store runs one, can bring a large 1-topping pizza down to about $7.99 — which is why the offer you order under matters more than the item you choose. Franchise stores set their own prices, so confirm the total at checkout.',
+      'A large (14-inch) hand-tossed cheese pizza was $13.99, and every large specialty pizza $19.99, at the Columbus, Ohio store we checked on 25 October 2026, before tax. A flat-rate carryout deal, where a store runs one, can bring a large 1-topping pizza down to about $7.99, which is why the offer you order under matters more than the item you choose. Franchise stores set their own prices, so confirm the total at checkout.',
   },
   {
     question: `What is the cheapest way to order ${BRAND.name}?`,
@@ -77,8 +133,20 @@ const HOME_FAQS = [
     question: `Which ${BRAND.name} pizza size is the best value?`,
     answer:
       smallRow && xlRow && largeRow
-        ? `The extra large. Using our cheese pizza prices (the large checked, the other sizes estimated), a 10-inch small works out at about ${smallRow.centsPerSqIn.toFixed(1)} cents per square inch, a 14-inch large at ${largeRow.centsPerSqIn.toFixed(1)} cents and a 16-inch extra large at ${xlRow.centsPerSqIn.toFixed(1)} cents — roughly ${SMALL_TO_XL_SAVING}% cheaper per bite than the small. The extra large comes only in the thin, foldable New York Style crust. Every step up the size ladder lowers the unit cost, so size up before adding a second pizza.`
+        ? `The extra large. Using our cheese pizza prices (the large checked, the other sizes estimated), a 10-inch small works out at about ${smallRow.centsPerSqIn.toFixed(1)} cents per square inch, a 14-inch large at ${largeRow.centsPerSqIn.toFixed(1)} cents and a 16-inch extra large at ${xlRow.centsPerSqIn.toFixed(1)} cents, roughly ${SMALL_TO_XL_SAVING}% cheaper per bite than the small. The extra large comes only in the thin, foldable New York Style crust. Every step up the size ladder lowers the unit cost, so size up before adding a second pizza.`
         : 'The biggest size you will actually finish. Every step up the size ladder lowers the price per square inch, so size up before adding a second pizza.',
+  },
+  {
+    question: `What sizes does ${BRAND.name} pizza come in?`,
+    answer:
+      'Four: a 10-inch small, 12-inch medium, 14-inch large and 16-inch extra large. Not every crust comes in every size. Hand Tossed is sold from small to large, Crunchy Thin in medium and large, and Handmade Pan in medium only. We price the extra large on New York Style; the nutrition guide also lists a 16-inch Hand Tossed, so check your store’s builder for which crusts it offers in that size.',
+  },
+  {
+    question: `Which ${BRAND.name} crust has the fewest calories?`,
+    answer:
+      THIN && HAND && PAN
+        ? `Crunchy Thin. A slice of a large thin crust cheese pizza is about ${THIN.calories} calories, against ${HAND.calories} for Hand Tossed. Handmade Pan is ${PAN.calories} calories a slice, but that is a slice of a medium, the only size it comes in.`
+        : 'Crunchy Thin, by a clear margin over Hand Tossed at the same size.',
   },
   {
     question: `Are ${BRAND.name} prices the same at every location?`,
@@ -117,7 +185,7 @@ const HOME_FAQS = [
   {
     question: 'Do you make money from this site?',
     answer:
-      'Yes — through display advertising. Advertisers have no involvement in what we write, and we do not receive commission on anything you order, which means we have no reason to push you toward a more expensive basket.',
+      'Yes, through display advertising. Advertisers have no involvement in what we write, and we do not receive commission on anything you order, which means we have no reason to push you toward a more expensive basket.',
   },
 ];
 
@@ -130,43 +198,62 @@ const SAVING_STEPS = [
   {
     icon: Car,
     title: 'Switch to carryout before you build the order',
-    body: 'No delivery fee, no tip, and access to flat-rate carryout offers that never show in delivery mode. On a large 1-topping pizza that is roughly $13–18 less than having it delivered.',
+    body: 'No delivery fee, no tip, and carryout-only offers that never show in delivery mode.',
+    saves: 'Carryout deal: large 1-topping $7.99',
     href: '/posts/carryout-vs-delivery-which-is-cheaper',
-    link: 'Carryout vs delivery, worked out',
+    image: '/images/posts/carryout-vs-delivery-which-is-cheaper.jpg',
+    imageAlt: "Side by side: a customer collecting a pizza box at a counter, and a pizza handed over at a front door",
+    link: 'Carryout vs delivery',
   },
   {
     icon: Layers,
     title: 'Start from a deal tile, not the menu',
-    body: 'Open the deals page first and build your order inside the deal you want. Building from the menu and hoping a deal applies afterwards is how people end up paying full menu price.',
+    body: 'Build the order inside a deal. Starting from the menu means full price.',
+    saves: 'Mix & Match items at $6.99 each',
     href: '/posts/mix-and-match-deal-explained',
+    image: '/images/posts/mix-and-match-deal-explained.jpg',
+    imageAlt: "Several pizzas, breadsticks, wings and salads spread across a table",
     link: 'The Mix & Match deal explained',
   },
   {
     icon: Maximize2,
     title: 'Size up before you add a second pizza',
-    body: `A large is about ${MEDIUM_TO_LARGE_MORE_FOOD}% more pizza than a medium for a few dollars more. Adding a second medium costs a whole pizza.`,
+    body: `A large is ${MEDIUM_TO_LARGE_MORE_FOOD}% more pizza than a medium, for a little more.`,
+    saves:
+      mediumRow && largeRow
+        ? `+${MEDIUM_TO_LARGE_MORE_FOOD}% pizza for ${money(largeRow.price - mediumRow.price)} more`
+        : `+${MEDIUM_TO_LARGE_MORE_FOOD}% more pizza`,
     href: '/posts/large-vs-medium-pizza-value',
+    image: '/images/posts/large-vs-medium-pizza-value.jpg',
+    imageAlt: "Two pizzas of different sizes side by side on wooden boards",
     link: 'Large vs medium: the math',
   },
   {
     icon: ReceiptText,
     title: 'Drop the drinks and check the fees line',
-    body: 'Bottled drinks cost up to double what a supermarket charges, and the delivery fee is not a tip — read the itemised total before you pay.',
+    body: 'Drinks cost up to double supermarket prices, and the delivery fee is not a tip.',
+    saves: 'No drink markup, no surprise fees',
     href: '/posts/delivery-fee-vs-tip-what-goes-to-driver',
+    image: '/images/posts/delivery-fee-vs-tip-what-goes-to-driver.jpg',
+    imageAlt: "A delivery driver handing a pizza box to a customer at her front door",
     link: 'Where the delivery fee goes',
   },
   {
     icon: Star,
     title: 'Sign in every time, even for carryout',
-    body: 'Loyalty points are only earned on signed-in orders, so sign in before you pay. Six qualifying orders is typically one free pizza.',
+    body: 'Points only count on signed-in orders. Six qualifying orders is usually a free pizza.',
+    saves: `Worth about ${money(REWARD_PER_ORDER)} an order`,
     href: '/rewards',
-    link: 'What rewards points are worth',
+    image: '/images/rewards-hero.jpg',
+    imageAlt: 'A phone showing a pizza ordering app next to a wrapped pizza box',
+    link: 'What points are worth',
   },
 ];
 
 const JUMP_LINKS = [
   { href: '#prices', label: 'Price list' },
   { href: '#best-value', label: 'Best-value size' },
+  { href: '#crusts', label: 'Crusts & sizes' },
   { href: '#menu-guide', label: 'Menu guide' },
   { href: '#pay-less', label: 'How to pay less' },
   { href: '#deals', label: 'Deal types' },
@@ -182,7 +269,7 @@ const JUMP_LINKS = [
 export const metadata: Metadata = generatePageSEO({
   title: `${BRAND.name} Menu Prices & Coupons (${monthYearOf(PAGE_UPDATED)})`,
   description:
-    `${BRAND.name} menu prices for every pizza size, sides, wings and drinks — plus ` +
+    `${BRAND.name} menu prices for every pizza size, sides, wings and drinks, plus ` +
     'which deals and sizes actually save you money. Independent guide.',
   path: '/',
   keywords: [
@@ -194,6 +281,8 @@ export const metadata: Metadata = generatePageSEO({
     'dominos pizza sizes and prices',
     'dominos carryout deal',
     'dominos menu with prices',
+    'dominos pizza sizes',
+    'dominos crust types',
   ],
 });
 
@@ -211,12 +300,13 @@ export const metadata: Metadata = generatePageSEO({
  *   9. Method          who prices the menu and how
  *  10. FAQ
  *
- * Sections share one wrapper: a top border, the same max width, gutter and
- * vertical padding. Two sections (best value, method) sit on the faint blue
- * tint so the long page has a rhythm rather than one unbroken white column.
+ * Sections share one wrapper: the same max width, gutter and vertical padding,
+ * and they alternate white and light gray bands so the long page has a rhythm.
+ * Headings are centered, uppercase and black; cards are flat with a thin border.
  */
-const SECTION = 'border-t border-line';
-const SECTION_TINT = 'border-t border-line bg-surface-alt';
+const WHITE_BAND = 'border-t border-[#E5E7EB] bg-white';
+const GRAY_BAND = 'border-t border-[#E5E7EB] bg-[#F9FAFB]';
+const H3 = 'text-balance text-center font-heading text-[1.25rem] font-extrabold uppercase tracking-[0.02em] text-[#111827] sm:text-[1.45rem]';
 const INNER = 'mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20';
 
 export default function HomePage() {
@@ -259,7 +349,7 @@ export default function HomePage() {
   const otherGroups = allGroups.filter((g) => !PIZZA_CATEGORIES.includes(g.category));
 
   return (
-    <>
+    <MontserratScope className="-mb-20">
       <JsonLd
         data={[
           faqSchema(HOME_FAQS),
@@ -280,8 +370,8 @@ export default function HomePage() {
       <HeroSection />
 
       {/* 2 ── Jump links ─────────────────────────────────────────────────── */}
-      <nav aria-label="On this page" className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8">
+      <nav aria-label="On this page" className="border-b border-[#E5E7EB] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:justify-center">
           <span className="shrink-0 pr-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
             On this page
           </span>
@@ -289,7 +379,7 @@ export default function HomePage() {
             <a
               key={l.href}
               href={l.href}
-              className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:border-navy hover:text-navy"
+              className="shrink-0 border border-[#E5E7EB] px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-[#111827] transition-colors hover:border-navy hover:bg-navy hover:text-white"
             >
               {l.label}
             </a>
@@ -298,7 +388,7 @@ export default function HomePage() {
       </nav>
 
       {/* 3 ── Price overview ─────────────────────────────────────────────── */}
-      <section aria-labelledby="prices">
+      <section aria-labelledby="prices" className="bg-white">
         <div className={INNER}>
           <SectionHeading
             id="prices"
@@ -308,9 +398,9 @@ export default function HomePage() {
           />
 
           {/* Key facts — the answer-first summary Google can lift as a snippet. */}
-          <div className="mt-8 grid gap-6 rounded-card border border-line bg-surface-alt p-5 sm:p-6 lg:grid-cols-[1fr_2fr]">
+          <div className="mt-10 grid gap-6 border border-[#E5E7EB] bg-[#F9FAFB] p-5 sm:p-7 lg:grid-cols-[1fr_2fr]">
             <div>
-              <h3 className="text-lg font-extrabold text-navy-dark">
+              <h3 className="font-heading text-[1.05rem] font-extrabold uppercase tracking-[0.02em] text-[#111827]">
                 {BRAND.name} price ranges by section
               </h3>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
@@ -322,7 +412,7 @@ export default function HomePage() {
               {keyFacts.map((f) => (
                 <li
                   key={f.label}
-                  className="flex items-baseline justify-between gap-3 border-b border-line pb-2 text-[15px]"
+                  className="flex items-baseline justify-between gap-3 border-b border-[#E5E7EB] pb-2 text-[15px]"
                 >
                   <span className="font-semibold text-ink">{f.label}</span>
                   <span className="font-bold tabular-nums text-brand">
@@ -337,17 +427,17 @@ export default function HomePage() {
 
           {/* Quick answers — the four figures people most often arrive looking for.
               Price first and large, label underneath: the number is the answer. */}
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {headlinePrices.slice(0, 4).map((row) => (
               <li key={row.label}>
                 <Link
                   href={`/menus-prices/${row.slug}`}
-                  className="group flex h-full items-baseline gap-3 rounded-card border border-line bg-surface px-5 py-4 transition-colors hover:border-navy"
+                  className="group flex h-full flex-col items-center gap-2 border border-[#E5E7EB] bg-white px-3 py-4 sm:px-5 sm:py-5 text-center transition-colors hover:border-navy"
                 >
                   <PriceTag
                     price={row.price}
                     verified={row.verified}
-                    className="text-[1.6rem] font-extrabold leading-none text-brand"
+                    className="font-heading text-[1.35rem] font-extrabold leading-none text-brand sm:text-[1.6rem]"
                   />
                   <span className="text-[13px] font-semibold leading-snug text-ink-muted group-hover:text-navy">
                     {row.label}
@@ -358,16 +448,15 @@ export default function HomePage() {
           </ul>
 
           {/* Pizzas: one shared size ladder, so they belong in columns. */}
-          <h3 className="mt-14 flex items-center gap-3 text-2xl font-extrabold tracking-tight text-navy-dark">
-            <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-brand" />
+          <h3 className={`mt-16 ${H3}`}>
             {BRAND.name} pizza prices by size
           </h3>
-          <p className="mt-2.5 max-w-3xl text-[15px] leading-relaxed text-ink-muted">
+          <p className="mx-auto mt-3 max-w-3xl text-center text-[15px] leading-relaxed text-[#4B5563]">
             Sizes are 10″ small, 12″ medium, 14″ large and 16″
             extra large. Calories are per slice of a large, except Handmade Pan,
             which is sold in medium only, so its figure is per slice of a medium.
           </p>
-          <div className="mt-5">
+          <div className="mt-6">
             <MenuPriceTable
               groups={pizzaGroups}
               variant="pizza"
@@ -376,15 +465,14 @@ export default function HomePage() {
           </div>
 
           {/* Everything else: each item has its own size names. */}
-          <h3 className="mt-14 flex items-center gap-3 text-2xl font-extrabold tracking-tight text-navy-dark">
-            <span aria-hidden="true" className="h-7 w-1.5 shrink-0 rounded-full bg-brand" />
+          <h3 className={`mt-16 ${H3}`}>
             Sides, chicken, pasta, desserts and drinks
           </h3>
-          <p className="mt-2.5 max-w-3xl text-[15px] leading-relaxed text-ink-muted">
-            Calories are per piece or per serving — the exact basis is listed on each
+          <p className="mx-auto mt-3 max-w-3xl text-center text-[15px] leading-relaxed text-[#4B5563]">
+            Calories are per piece or per serving; the exact basis is listed on each
             item’s own page.
           </p>
-          <div className="mt-5">
+          <div className="mt-6">
             <MenuPriceTable
               groups={otherGroups}
               variant="other"
@@ -398,7 +486,7 @@ export default function HomePage() {
 
       {/* 4 ── Best value by size ─────────────────────────────────────────── */}
       {VALUE_ITEM && smallRow && xlRow ? (
-        <section aria-labelledby="best-value" className={`${SECTION_TINT}`}>
+        <section aria-labelledby="best-value" className={GRAY_BAND}>
           <div className={INNER}>
             <SectionHeading
               id="best-value"
@@ -409,11 +497,11 @@ export default function HomePage() {
               ctaLabel="Read the full breakdown"
             />
 
-            <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
+            <div className="mt-10 grid gap-6 lg:grid-cols-[2fr_1fr]">
               <SizeValueChart item={VALUE_ITEM} />
 
               <div className="flex flex-col gap-4">
-                <div className="rounded-card border border-line bg-surface p-5">
+                <div className="border border-[#E5E7EB] bg-white p-5">
                   <p className="text-[2rem] font-extrabold leading-none tabular-nums text-brand">
                     +{MEDIUM_TO_LARGE_MORE_FOOD}%
                   </p>
@@ -423,20 +511,97 @@ export default function HomePage() {
                     more at menu price.
                   </p>
                 </div>
-                <div className="rounded-card border border-line bg-surface p-5">
-                  <h3 className="text-[15px] font-extrabold text-ink">The rule that follows</h3>
+                <div className="border border-[#E5E7EB] bg-white p-5">
+                  <h3 className="font-heading text-[14px] font-extrabold uppercase tracking-[0.04em] text-[#111827]">The rule that follows</h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
                     Need more pizza? Size up first, and add a second pizza only once
-                    you’ve run out of sizes — unless a deal prices two mediums close
+                    you’ve run out of sizes, unless a deal prices two mediums close
                     to one large, which flips the math.
                   </p>
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-[13px] leading-relaxed text-ink-muted">
+            <p className="mt-5 text-center text-[13px] leading-relaxed text-[#6B7280]">
               Based on {PRICE_ADJ.toLowerCase()} {VALUE_ITEM.title.toLowerCase()} prices,
               hand-tossed crust up to large; the 16″ extra large is sold as New York Style
               only. Other pizzas follow the same pattern.
+            </p>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 4b ── Crusts and sizes ─────────────────────────────────────────── */}
+      {CRUSTS.length ? (
+        <section aria-labelledby="crusts" className={WHITE_BAND}>
+          <div className={INNER}>
+            <SectionHeading
+              id="crusts"
+              eyebrow="Crusts & sizes"
+              title={`${BRAND.name} crusts and the sizes they come in`}
+              intro="Four crusts, and not every one is sold in every size. Pick the crust first, because it decides which sizes, prices and calories you can choose from."
+              ctaHref="/posts/hand-tossed-vs-thin-crust-vs-pan"
+              ctaLabel="Hand tossed vs thin vs pan"
+            />
+
+            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {CRUSTS.map((c) => (
+                <li key={c.name}>
+                  <Link
+                    href={c.href}
+                    className="group flex h-full flex-col border border-[#E5E7EB] bg-[#F9FAFB] px-5 pb-6 pt-7 text-center transition-colors hover:border-navy"
+                  >
+                    <span className="font-heading text-[17px] font-extrabold uppercase tracking-[0.02em] text-[#111827] group-hover:text-navy">
+                      {c.name}
+                    </span>
+                    <span className="mt-2 text-[12px] font-bold uppercase tracking-[0.1em] text-brand">
+                      {c.sizes}
+                    </span>
+                    <span className="mt-3 flex-1 text-[14.5px] leading-relaxed text-[#4B5563]">{c.body}</span>
+                    <span className={`mt-5 grid border border-[#E5E7EB] bg-white ${c.cal ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                      <span className="block px-2 py-3">
+                        <span className="block text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">
+                          From
+                        </span>
+                        <span className="mt-1 block font-heading text-[18px] font-extrabold leading-none text-brand">
+                          <PriceTag price={c.from.price} verified={c.from.verified} />
+                        </span>
+                      </span>
+                      {c.cal ? (
+                        <span className="block border-l border-[#E5E7EB] px-2 py-3">
+                          <span className="block text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">
+                            Per {c.calNote.replace('slice of a ', '')} slice
+                          </span>
+                          <span className="mt-1 block font-heading text-[18px] font-extrabold leading-none text-[#111827]">
+                            {c.cal}
+                          </span>
+                        </span>
+                      ) : null}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mx-auto mt-8 grid max-w-4xl gap-4 text-[15px] leading-relaxed text-[#374151] md:grid-cols-2">
+              {THIN && HAND && THIN_LARGE ? (
+                <p className="border-l-4 border-navy bg-[#F9FAFB] px-5 py-4">
+                  <strong className="text-[#111827]">Lightest swap:</strong> a large Crunchy Thin
+                  slice is {THIN.calories} calories against {HAND.calories} for Hand Tossed, and
+                  we list both larges at {money(THIN_LARGE.price)} (the thin price is our estimate). Same
+                  price, fewer calories.
+                </p>
+              ) : null}
+              {PAN_MEDIUM && HAND_MEDIUM ? (
+                <p className="border-l-4 border-brand bg-[#F9FAFB] px-5 py-4">
+                  <strong className="text-[#111827]">Pan costs more:</strong> a medium Handmade
+                  Pan is {money(PAN_MEDIUM.price)} by our estimates, {money(PAN_MEDIUM.price - HAND_MEDIUM.price)}{' '}
+                  more than a medium Hand Tossed, and there is no large to size up to.
+                </p>
+              ) : null}
+            </div>
+            <p className="mt-5 text-center text-[13px] leading-relaxed text-[#6B7280]">
+              Calories are per slice of a cheese pizza. Prices marked est. are our estimates;
+              check your store’s builder, since crust and size options vary by location.
             </p>
           </div>
         </section>
@@ -447,49 +612,59 @@ export default function HomePage() {
         items={popularItems}
         eyebrow="Menu & prices"
         title={`The core ${BRAND.name} menu and what it costs`}
-        intro="Prices by size and calories on every item — plus an honest note on whether it is worth ordering at menu price or only inside a deal."
+        intro="Prices by size and calories on every item, plus an honest note on whether it is worth ordering at menu price or only inside a deal."
         ctaHref="/menus-prices"
         ctaLabel={`All ${menuItems.length} items`}
         prioritiseFirstImage
+        tone="gray"
       />
 
       {/* 6 ── How to pay less ────────────────────────────────────────────── */}
-      <section aria-labelledby="pay-less" className={`${SECTION}`}>
+      <section aria-labelledby="pay-less" className={WHITE_BAND}>
         <div className={INNER}>
           <SectionHeading
             id="pay-less"
             eyebrow="Save money"
             title={`How to pay less for ${BRAND.name}: 5 steps`}
-            intro="Ordered by how much each typically saves. None of them need a coupon code — they are about which buttons you press, and in what order."
+            intro="Ordered by how much each typically saves. None of them need a coupon code. They are about which buttons you press, and in what order."
             ctaHref="/posts/how-to-save-money-on-pizza-delivery"
             ctaLabel="All 11 tactics"
           />
 
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+          {/* Three steps on top, two centered underneath, all the same card. */}
+          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
             {SAVING_STEPS.map((step, i) => (
               <li
                 key={step.title}
-                className={`flex flex-col rounded-card border p-5 ${
-                  i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'
-                } ${i === 0 ? 'border-brand/40 bg-brand-soft/50' : 'border-line bg-surface'} ${
-                  i === SAVING_STEPS.length - 1 ? 'md:col-span-2 lg:col-span-2' : ''
-                }`}
+                className={`group flex flex-col items-center border border-[#E5E7EB] bg-[#F9FAFB] px-6 pb-6 text-center transition-colors hover:border-navy lg:col-span-2 ${
+                  i === 3 ? 'lg:col-start-2' : ''
+                } ${i === SAVING_STEPS.length - 1 ? 'sm:col-span-2 lg:col-span-2' : ''}`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-[15px] font-extrabold text-white">
-                    {i + 1}
-                  </span>
-                  <step.icon className="h-5 w-5 text-brand" aria-hidden="true" />
+                <div className="relative -mx-6 aspect-[16/9] w-[calc(100%+3rem)] overflow-hidden border-b border-[#E5E7EB]">
+                  <Image
+                    src={step.image}
+                    alt={step.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
                 </div>
-                <h3 className="mt-4 text-[17px] font-extrabold leading-snug text-ink">
+                <span className="relative -mt-6 flex h-12 w-12 items-center justify-center border border-[#E5E7EB] bg-white text-navy">
+                  <step.icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+                  Step {i + 1}
+                </p>
+                <h3 className="mt-1.5 text-balance font-heading text-[16px] font-extrabold uppercase leading-snug tracking-[0.01em] text-[#111827]">
                   {step.title}
                 </h3>
-                <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-muted">
-                  {step.body}
+                <p className="mt-3 flex-1 text-[14.5px] leading-relaxed text-[#4B5563]">{step.body}</p>
+                <p className="mt-5 w-full border-y border-[#E5E7EB] py-2.5 font-heading text-[13.5px] font-extrabold text-[#111827]">
+                  {step.saves}
                 </p>
                 <Link
                   href={step.href}
-                  className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold text-navy hover:text-brand"
+                  className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-navy-dark hover:text-brand"
                 >
                   {step.link}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -501,7 +676,7 @@ export default function HomePage() {
       </section>
 
       {/* 7 ── Deals ──────────────────────────────────────────────────────── */}
-      <section aria-labelledby="deals" className={`${SECTION}`}>
+      <section aria-labelledby="deals" className={GRAY_BAND}>
         <div className={INNER}>
           <SectionHeading
             id="deals"
@@ -512,17 +687,17 @@ export default function HomePage() {
             ctaLabel={`All ${coupons.length} deal types`}
           />
 
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {dealTypes.map((coupon) => (
               <li key={coupon.id}>
-                <article className="flex h-full flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-navy">
-                  <p className="self-start rounded-full bg-navy-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy-dark">
+                <article className="flex h-full flex-col border border-[#E5E7EB] bg-white p-6 text-center transition-colors hover:border-navy">
+                  <p className="self-center bg-navy-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy-dark">
                     {coupon.type}
                   </p>
-                  <p className="mt-3 text-2xl font-extrabold leading-none text-brand">
+                  <p className="mt-4 font-heading text-[1.7rem] font-extrabold leading-none text-brand">
                     {coupon.discount}
                   </p>
-                  <h3 className="mt-3 line-clamp-2 min-h-[2.75em] text-[17px] font-extrabold leading-snug text-ink">
+                  <h3 className="mt-3 line-clamp-2 min-h-[2.75em] font-heading text-[15px] font-extrabold uppercase leading-snug text-[#111827]">
                     {coupon.title}
                   </h3>
                   <p className="mt-2 line-clamp-3 flex-1 text-[14px] leading-relaxed text-ink-muted">
@@ -535,21 +710,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdSlot slotId="home-mid" className="py-4" />
+      <AdSlot slotId="home-mid" className="bg-[#F9FAFB] py-4" />
 
       {/* 8 ── Guides ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="guides" className={`${SECTION}`}>
+      <section aria-labelledby="guides" className={WHITE_BAND}>
         <div className={INNER}>
           <SectionHeading
             id="guides"
             eyebrow="Money-saving guides"
             title="Where the money actually goes"
-            intro="Long-form guides on the decisions that change what you pay — carryout versus delivery, sizes, toppings, tips and rewards — each worked through with the arithmetic shown."
+            intro="Long-form guides on the decisions that change what you pay (carryout versus delivery, sizes, toppings, tips and rewards), each worked through with the arithmetic shown."
             ctaHref="/posts"
             ctaLabel={`All ${posts.length} guides`}
           />
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {guides.map((post) => (
               <PostCard key={post.slug} post={post} />
             ))}
@@ -558,149 +733,150 @@ export default function HomePage() {
       </section>
 
       {/* 9 ── Method & people ────────────────────────────────────────────── */}
-      <section aria-labelledby="method" className={SECTION_TINT}>
+      <section aria-labelledby="method" className={GRAY_BAND}>
         <div className={INNER}>
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-                How we work
-              </p>
-              <h2
-                id="method"
-                className="mt-2.5 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-              >
-                Where our numbers come from
-              </h2>
-              <ul className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink-muted">
-                <li className="flex gap-3">
-                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-navy" aria-hidden="true" />
-                  <span>
-                    <strong className="font-bold text-ink">Honest about the prices.</strong>{' '}
-                    {priceSourceSentence()}
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-navy" aria-hidden="true" />
-                  <span>
-                    <strong className="font-bold text-ink">Working shown.</strong> If a figure
-                    can’t be shown with its arithmetic — like the price-per-inch table
-                    above — it doesn’t get published as fact.
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-navy" aria-hidden="true" />
-                  <span>
-                    <strong className="font-bold text-ink">Corrections welcome.</strong> Seen
-                    a different price at your store?{' '}
-                    <Link href="/contact" className="font-semibold text-navy underline underline-offset-2 hover:text-brand">
+          <SectionHeading
+            id="method"
+            eyebrow="How we work"
+            title="Where our numbers come from"
+            intro="Four rules every price and figure on this site has to pass, and the two people who check them."
+          />
+          {/* Four rules as equal icon cards, then the two people who apply them. */}
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: ShieldCheck,
+                title: 'Honest about prices',
+                body: (
+                  <>
+                    Every price is labelled. “Checked” prices were copied from one Columbus,
+                    Ohio store on {checkedDate}; “est.” prices are our estimates until we
+                    check them.
+                  </>
+                ),
+              },
+              {
+                icon: Calculator,
+                title: 'Working shown',
+                body: (
+                  <>
+                    If a figure can’t be shown with its arithmetic, like the price per
+                    square inch table above, it doesn’t get published as fact.
+                  </>
+                ),
+              },
+              {
+                icon: MessageSquareWarning,
+                title: 'Corrections welcome',
+                body: (
+                  <>
+                    Seen a different price at your store?{' '}
+                    <Link href="/contact" className="font-semibold text-navy-dark underline underline-offset-2 hover:text-brand">
                       Tell us
                     </Link>{' '}
-                    — we update the page when a report holds up.
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-navy" aria-hidden="true" />
-                  <span>
-                    <strong className="font-bold text-ink">No commission.</strong> The site is
-                    ad-supported. We earn nothing from what you order, so bigger baskets
-                    don’t pay us more.
-                  </span>
-                </li>
-              </ul>
-            </div>
+                    and we update the page when a report holds up.
+                  </>
+                ),
+              },
+              {
+                icon: HandCoins,
+                title: 'No commission',
+                body: (
+                  <>
+                    The site is ad-supported. We earn nothing from what you order, so a
+                    bigger basket never pays us more.
+                  </>
+                ),
+              },
+            ].map((rule) => (
+              <li
+                key={rule.title}
+                className="flex flex-col items-center border border-[#E5E7EB] bg-white px-6 py-7 text-center"
+              >
+                <span className="flex h-12 w-12 items-center justify-center border border-navy/25 bg-navy-soft text-navy">
+                  <rule.icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-heading text-[15px] font-extrabold uppercase tracking-[0.03em] text-[#111827]">
+                  {rule.title}
+                </h3>
+                <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#4B5563]">{rule.body}</p>
+              </li>
+            ))}
+          </ul>
 
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-                The team
-              </p>
-              <p className="mt-2.5 text-[1.35rem] font-extrabold leading-tight tracking-tight text-navy-dark">
-                Who writes and checks the guides
-              </p>
-              <ul className="mt-6 space-y-4">
-                {authors.map((a) => (
-                  <li key={a.slug}>
-                    <Link
-                      href={`/team#${a.slug}`}
-                      className="group flex gap-4 rounded-card border border-line bg-surface p-5 transition-colors hover:border-navy"
-                    >
-                      <Image
-                        src={a.avatar}
-                        alt={a.avatarAlt}
-                        width={56}
-                        height={56}
-                        className="h-14 w-14 shrink-0 rounded-full object-cover"
-                      />
-                      <span className="min-w-0">
-                        <span className="flex flex-wrap items-center gap-x-2">
-                          <span className="text-[16px] font-extrabold text-ink group-hover:text-navy">
-                            {a.name}
-                          </span>
-                          <span className="text-[12px] font-bold uppercase tracking-wide text-navy">
-                            {a.role}
-                          </span>
-                        </span>
-                        <span className="mt-1.5 line-clamp-3 block text-[14px] leading-relaxed text-ink-muted">
-                          {a.credentials}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <h3 className={`mt-14 ${H3}`}>Who writes and checks the guides</h3>
+          <ul className="mx-auto mt-7 grid max-w-4xl gap-5 md:grid-cols-2">
+            {authors.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  href={`/team#${a.slug}`}
+                  className="group flex h-full flex-col items-center border border-[#E5E7EB] bg-white px-6 py-7 text-center transition-colors hover:border-navy"
+                >
+                  <Image
+                    src={a.avatar}
+                    alt={a.avatarAlt}
+                    width={72}
+                    height={72}
+                    className="h-[72px] w-[72px] rounded-full object-cover"
+                  />
+                  <span className="mt-4 font-heading text-[17px] font-extrabold text-[#111827] group-hover:text-navy">
+                    {a.name}
+                  </span>
+                  <span className="mt-1 text-[11.5px] font-bold uppercase tracking-[0.14em] text-brand">
+                    {a.role}
+                  </span>
+                  <span className="mt-3 block text-[14.5px] leading-relaxed text-[#4B5563]">
+                    {a.credentials}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* 10 ── FAQ ───────────────────────────────────────────────────────── */}
-      <section aria-labelledby="faq-title" className={`${SECTION}`}>
+      <section aria-labelledby="faq-title" className={WHITE_BAND}>
         <div className={INNER}>
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-              Questions
-            </p>
-            <h2
-              id="faq-title"
-              className="mt-2.5 scroll-mt-32 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-            >
-              {BRAND.name} prices and deals: FAQ
-            </h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-ink-muted">
-              The questions people ask most about what {BRAND.name} costs — plus what this
-              site is, and how it pays for itself.
-            </p>
-          </div>
-
-          {/* Full width, so the bars read as one continuous stack. */}
-          <FaqAccordion
-            faqs={HOME_FAQS}
-            headingId="home-faq"
-            className="mt-8"
-            labelledBy="faq-title"
+          <SectionHeading
+            id="faq-title"
+            eyebrow="Questions"
+            title={`${BRAND.name} prices and deals: FAQ`}
+            intro={`The questions people ask most about what ${BRAND.name} costs, plus what this site is and how it pays for itself.`}
           />
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface-alt px-5 py-4">
+          {/* Every answer open, each in its own flat card, as on the menu pages. */}
+          <div className="mx-auto mt-10 max-w-3xl space-y-3.5">
+            {HOME_FAQS.map((f) => (
+              <div key={f.question} className="border border-[#E5E7EB] bg-[#F9FAFB] p-6">
+                <h3 className="text-[18px] font-bold leading-snug text-[#111827]">{f.question}</h3>
+                <p className="mt-2.5 text-[15px] leading-[1.7] text-[#374151]">{f.answer}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-between gap-4 border border-[#E5E7EB] bg-[#F9FAFB] px-6 py-5">
             <div>
-              <h3 className="text-[15px] font-extrabold text-ink">
+              <h3 className="font-heading text-[15px] font-extrabold uppercase tracking-[0.03em] text-[#111827]">
                 Something we have not answered?
               </h3>
               <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">
-                Price corrections are the most useful thing you can send us — real people
+                Price corrections are the most useful thing you can send us, and real people
                 read the inbox.
               </p>
             </div>
             <Link
               href="/contact"
-              className="inline-flex shrink-0 items-center gap-2 rounded-md border border-navy px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-navy hover:text-white"
+              className="inline-flex shrink-0 items-center gap-2 bg-navy px-5 py-3 text-[13px] font-extrabold uppercase tracking-wide text-white transition-colors hover:bg-navy-dark"
             >
               Get in touch
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <LastUpdated date={PAGE_UPDATED} className="mt-6" />
+          <div className="mx-auto mt-6 max-w-3xl"><LastUpdated date={PAGE_UPDATED} /></div>
         </div>
       </section>
-    </>
+    </MontserratScope>
   );
 }

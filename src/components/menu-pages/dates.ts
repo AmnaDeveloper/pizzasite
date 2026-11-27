@@ -1,0 +1,21 @@
+/** Date each hand-built menu page's content last changed. */
+export const CHEESE_PIZZA_UPDATED = '2026-11-27';
+export const PEPPERONI_UPDATED = '2026-11-27';
+export const HAND_TOSSED_UPDATED = '2026-11-27';
+export const THIN_CRUST_UPDATED = '2026-11-27';
+export const PAN_UPDATED = '2026-11-27';
+export const EXTRAVAGANZZA_UPDATED = '2026-11-27';
+export const MEATZZA_UPDATED = '2026-11-27';
+export const PACIFIC_VEGGIE_UPDATED = '2026-11-27';
+export const MEMPHIS_BBQ_UPDATED = '2026-11-27';
+export const PHILLY_PIZZA_UPDATED = '2026-11-27';
+export const BREAD_BITES_UPDATED = '2026-11-27';
+export const STUFFED_CHEESY_BREAD_UPDATED = '2026-11-27';
+export const CHICKEN_WINGS_UPDATED = '2026-11-27';
+export const LOADED_CHICKEN_UPDATED = '2026-11-27';
+export const CHICKEN_ALFREDO_UPDATED = '2026-11-27';
+export const SANDWICHES_UPDATED = '2026-11-27';
+export const LAVA_CAKE_UPDATED = '2026-11-27';
+export const CINNAMON_BITES_UPDATED = '2026-11-27';
+export const TWO_LITER_UPDATED = '2026-11-27';
+export const BOTTLED_DRINKS_UPDATED = '2026-11-27';

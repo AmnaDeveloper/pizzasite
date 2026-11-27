@@ -47,8 +47,8 @@ Before you deploy, change at minimum:
 
 ### Colours — strict two-hue palette
 
-The site uses **exactly two hues** and white: brand orange `#C2410C` and brand green
-`#1b5e3b`. Every other token is a shade or tint of one of them — including the
+The site uses **exactly two hues** and white: brand red `#FF0000` and brand blue
+`#0090E2`. Every other token is a shade or tint of one of them — including the
 "neutrals", which are desaturated blues rather than greys, so no third hue ever
 reaches the page. There is deliberately no green success colour and no amber
 rating colour.
@@ -59,17 +59,17 @@ both together.**
 
 | Utility | Value | Hue |
 | --- | --- | --- |
-| `brand` | `#C2410C` | orange |
-| `brand-dark` | `#9A3412` | orange |
-| `brand-soft` | `#FFF1E8` | orange tint |
-| `navy` | `#1b5e3b` | green |
-| `navy-dark` | `#134429` | green |
-| `navy-soft` | `#E6F2EA` | green tint |
-| `ink` (body text) | `#1C2B22` | blue shade |
-| `prose` (article text) | `#24372C` | blue shade |
-| `ink-muted` | `#4B5E52` | blue shade |
-| `line` (borders) | `#DDE5DF` | green tint |
-| `surface-alt` | `#F4F7F5` | green tint |
+| `brand` | `#FF0000` | red |
+| `brand-dark` | `#CC0000` | red |
+| `brand-soft` | `#FFECEC` | red tint |
+| `navy` | `#0090E2` | blue |
+| `navy-dark` | `#006BA8` | blue |
+| `navy-soft` | `#E5F4FC` | blue tint |
+| `ink` (body text) | `#1C1F23` | blue shade |
+| `prose` (article text) | `#2A2F36` | blue shade |
+| `ink-muted` | `#4E5661` | blue shade |
+| `line` (borders) | `#E1E5EA` | blue tint |
+| `surface-alt` | `#F5F7F9` | blue tint |
 | `surface` | `#FFFFFF` | — |
 
 Every text/background pair meets WCAG AA (4.5:1). If you change a value,

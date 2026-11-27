@@ -21,12 +21,12 @@ export function priceLabel(verified = false): string {
 
 /** One or two sentences explaining the prices, for intros and FAQs. */
 export function priceSourceSentence(): string {
-  return `Prices marked “checked” were copied from the carryout menu of ${PRICE_SOURCE.store} on ${checkedDate}, before tax. Prices marked “est.” are our estimates for sizes and items we have not checked yet. ${BRAND.name} stores are mostly franchises that set their own prices, so your store may differ — confirm the total at checkout.`;
+  return `Prices marked “checked” were copied from the carryout menu of ${PRICE_SOURCE.store} on ${checkedDate}, before tax. Prices marked “est.” are our estimates for sizes and items we have not checked yet. ${BRAND.name} stores are mostly franchises that set their own prices, so your store may differ. Confirm the total at checkout.`;
 }
 
 /** The short caveat shown next to price tables (PriceNote). */
 export function priceNoteText(): string {
-  return `“Checked” prices: ${PRICE_SOURCE.store}, ${checkedDate}, before tax. “Est.” prices are estimates. Your store may differ — confirm at checkout.`;
+  return `“Checked” prices: ${PRICE_SOURCE.store}, ${checkedDate}, before tax. “Est.” prices are estimates. Your store may differ, so confirm at checkout.`;
 }
 
 /** Kept for labels that describe a whole table of mixed prices. */

@@ -1,3 +1,4 @@
+import { CUSTOM_MENU_PAGES } from '@/components/menu-pages/registry';
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site-config';
 import { menuItems, posts } from '@/lib/content';
@@ -43,7 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     ...menuItems.map((item) => ({
       url: `${SITE_URL}/menus-prices/${item.slug}`,
-      lastModified: new Date(MENU_ITEMS_UPDATED),
+      lastModified: new Date(CUSTOM_MENU_PAGES[item.slug]?.updated ?? MENU_ITEMS_UPDATED),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),

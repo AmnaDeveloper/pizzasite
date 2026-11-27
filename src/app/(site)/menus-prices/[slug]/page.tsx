@@ -57,6 +57,7 @@ import { BRAND, NOT_AFFILIATED_SHORT, SITE_URL } from '@/lib/site-config';
 import { monthYearOf, formatLongDate, toIsoDate } from '@/lib/utils/date';
 import { MENU_ITEMS_UPDATED } from '@/lib/page-dates';
 import PriceTag from '@/components/PriceTag';
+import { CUSTOM_MENU_PAGES } from '@/components/menu-pages/registry';
 
 /**
  * Date the item pages' content last changed. Shown on the page and
@@ -83,16 +84,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return { title: 'Item not found' };
 
   const name = proseName(item);
+  const custom = CUSTOM_MENU_PAGES[slug];
   return generatePageSEO({
-    title: seoTitle(item, monthYearOf(ITEMS_UPDATED)),
-    description: seoDescription(item),
+    title: custom?.title ?? seoTitle(item, monthYearOf(ITEMS_UPDATED)),
+    description: custom?.description ?? seoDescription(item),
     path: `/menus-prices/${item.slug}`,
     image: item.image,
     imageAlt: item.imageAlt,
     type: 'article',
     publishedTime: ITEMS_PUBLISHED,
-    modifiedTime: ITEMS_UPDATED,
-    keywords: [
+    modifiedTime: custom?.updated ?? ITEMS_UPDATED,
+    keywords: custom?.keywords ?? [
       `dominos ${name} price`,
       `${BRAND.name.toLowerCase()} ${name} price`,
       `how much is a ${name} at dominos`,
@@ -109,6 +111,9 @@ export default async function MenuItemPage({ params }: Props) {
   const { slug } = await params;
   const item = getMenuItem(slug);
   if (!item) notFound();
+
+  const Custom = CUSTOM_MENU_PAGES[slug]?.Component;
+  if (Custom) return <Custom item={item} />;
 
   const url = absoluteUrl(`/menus-prices/${item.slug}`);
   const pizza = isPizza(item);

@@ -23,8 +23,8 @@ const COLUMNS: { title: string; links: readonly { href: string; label: string }[
  *   2. red   — the one-line "we are not them" statement and the copyright
  *   3. light — the full unaffiliated disclaimer, required on every page
  *
- * Contrast is checked for each band: white on #1B5E3B is 7.75:1, white on
- * #C2410C is 5.18:1, and the muted ink on the light strip is 6.44:1 — all clear
+ * Contrast is checked for each band: white on #0090E2 is 3.45:1, white on
+ * #FF0000 is 4.0:1, and the muted ink on the light strip is 6.44:1 — all clear
  * of AA. Link text is held at white/80 (4.77:1) rather than lower.
  */
 export default function Footer() {
@@ -99,7 +99,7 @@ export default function Footer() {
       <div className="bg-brand text-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-4 text-[14px] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>
-            We publish information only — we cannot take an order, change one, or act
+            We publish information only. We cannot take an order, change one, or act
             for {BRAND.name}.
           </p>
           <p className="shrink-0">

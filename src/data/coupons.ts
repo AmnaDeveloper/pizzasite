@@ -25,7 +25,7 @@ export const coupons: Coupon[] = [
     tags: ['carryout', 'single pizza', 'wings'],
     featured: true,
     howTo:
-      'Choose carryout before you build the order — carryout-only prices do not show in delivery mode. Domino’s fine print says you may need to ask for the offer.',
+      'Choose carryout before you build the order, because carryout-only prices do not show in delivery mode. Domino’s fine print says you may need to ask for the offer.',
     type: 'Carryout',
   },
   {
@@ -34,12 +34,12 @@ export const coupons: Coupon[] = [
     discount: '$6.99 each',
     title: 'Mix & Match: two or more items at $6.99 each',
     desc:
-      'Pick two or more items from the qualifying list — a medium 2-topping pizza, pasta, an oven-baked sandwich, Stuffed Cheesy Bread and more — and each one costs $6.99. Some locations charge more. Reported to work for delivery and carryout at participating stores.',
+      'Pick two or more items from the qualifying list (a medium 2-topping pizza, pasta, an oven-baked sandwich, Stuffed Cheesy Bread and more) and each one costs $6.99. Some locations charge more. Reported to work for delivery and carryout at participating stores.',
     expiry: 'Reported as running in November 2026',
     tags: ['bundle', 'two items', 'delivery'],
     featured: true,
     howTo:
-      'Add two or more qualifying items and the price applies in the basket. If it does not, one item is outside the qualifying list — swap it and watch the total.',
+      'Add two or more qualifying items and the price applies in the basket. If it does not, one item is outside the qualifying list, so swap it and watch the total.',
     type: 'Bundle',
   },
   {

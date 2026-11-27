@@ -25,7 +25,7 @@ export const SITE_NAME = 'Slice & Save';
 
 export const SITE_TAGLINE = 'Independent pizza menu, price and coupon guide';
 
-export const SITE_TITLE_DEFAULT = `${SITE_NAME} — Domino's Menu Prices, Coupons & Deals Guide`;
+export const SITE_TITLE_DEFAULT = `${SITE_NAME}: Domino's Menu Prices, Coupons & Deals Guide`;
 
 export const SITE_TITLE_TEMPLATE = `%s | ${SITE_NAME}`;
 
@@ -47,8 +47,8 @@ export const BRAND = {
 /**
  * STRICT TWO-COLOR PALETTE.
  *
- * The entire site uses exactly two hues — brand orange (#C2410C) and brand green
- * (#1b5e3b) — plus white. Every other value below is a shade or tint of one of
+ * The entire site uses exactly two hues — brand red (#FF0000) and brand blue
+ * (#0090E2) — plus white. Every other value below is a shade or tint of one of
  * those two. There is deliberately no green, no amber and no neutral gray:
  * even the body text, borders and page backgrounds are desaturated shades of
  * the blue, so nothing on the page introduces a third hue.
@@ -63,21 +63,21 @@ export const BRAND = {
  */
 export const COLORS = {
   // ── Hue 1: red ────────────────────────────────────────────────────────────
-  primary: '#C2410C', // CTAs, prices, ratings, active nav
-  primaryDark: '#9A3412', // hover / pressed states, text on light red
-  primarySoft: '#FFF1E8', // tinted panels behind red content
+  primary: '#FF0000', // CTAs, prices, ratings, active nav
+  primaryDark: '#CC0000', // hover / pressed states, text on light red
+  primarySoft: '#FFECEC', // tinted panels behind red content
 
   // ── Hue 2: blue ───────────────────────────────────────────────────────────
-  secondary: '#1b5e3b', // headings, links, info panels
-  secondaryDark: '#134429', // hover states, text on light blue
-  secondarySoft: '#E6F2EA', // tinted panels behind blue content
+  secondary: '#0090E2', // headings, links, info panels
+  secondaryDark: '#006BA8', // hover states, text on light blue
+  secondarySoft: '#E5F4FC', // tinted panels behind blue content
 
   // ── Neutrals, all derived from hue 2 ──────────────────────────────────────
-  ink: '#1C2B22', // body text — a very dark shade of the blue
-  inkMuted: '#4B5E52', // secondary text — a desaturated shade of the blue
-  line: '#DDE5DF', // borders and dividers — a light tint of the blue
+  ink: '#1C1F23', // body text — a very dark shade of the blue
+  inkMuted: '#4E5661', // secondary text — a desaturated shade of the blue
+  line: '#E1E5EA', // borders and dividers — a light tint of the blue
   surface: '#FFFFFF',
-  surfaceAlt: '#F4F7F5', // alternating sections — the faintest green tint
+  surfaceAlt: '#F5F7F9', // alternating sections — the faintest gray tint
 } as const;
 
 /** Third-party IDs. Empty string = script is not rendered at all. */
@@ -117,12 +117,12 @@ export const NOT_AFFILIATED_DISCLAIMER =
   `${SITE_NAME} is an independent guide. We are not affiliated with, endorsed by, ` +
   `sponsored by or connected to ${BRAND.name} or any of its subsidiaries. All ` +
   `trademarks and brand names belong to their respective owners. Prices are from one ` +
-  `store check or labeled estimates — they change by store, date and offer, so always ` +
+  `store check or labeled estimates. They change by store, date and offer, so always ` +
   `verify the final total at official checkout before you order.`;
 
 /** Short version for tight spaces (header bar, card footers). */
 export const NOT_AFFILIATED_SHORT =
-  `Independent guide — not affiliated with ${BRAND.name}. Prices are from one store or estimated; yours may differ.`;
+  `Independent guide, not affiliated with ${BRAND.name}. Prices are from one store or estimated; yours may differ.`;
 
 /**
  * WHERE THE PRICES COME FROM — the single source of truth for every sentence
