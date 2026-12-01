@@ -1,19 +1,38 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Gift, TrendingUp, AlertTriangle, ArrowRight, Scale } from 'lucide-react';
+import { CalendarClock, CalendarDays, Gift, Coins } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import FaqAccordion from '@/components/FaqAccordion';
-import LastUpdated from '@/components/LastUpdated';
-import PriceNote from '@/components/PriceNote';
-import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
+import AdSlot from '@/components/AdSlot';
+import PriceTag from '@/components/PriceTag';
+import {
+  BAND,
+  BODY,
+  CtaBand,
+  EDGE,
+  FaqList,
+  GRAY,
+  HeroSplit,
+  INK,
+  LINK,
+  MUTED,
+  MontserratScope,
+  NotChecked,
+  SectionHead,
+  SourceTable,
+  WHITE,
+  usd,
+} from '@/components/menu-pages/ui';
+import { REWARD_VALUE_EST } from '@/components/menu-pages/extras';
 import { generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
 import { PAGE_DATES } from '@/lib/page-dates';
-import { BRAND, CURRENCY_SYMBOL } from '@/lib/site-config';
+import { getMenuItem } from '@/lib/content';
+import { BRAND } from '@/lib/site-config';
+import { checkedDate } from '@/lib/price-source';
 
-/** Day this page's content last really changed — update it with the content. */
+/** Day this page's content last really changed. Update it with the content. */
 const PAGE_UPDATED = PAGE_DATES['/rewards'];
 
 const CRUMBS = [
@@ -21,497 +40,627 @@ const CRUMBS = [
   { name: 'Rewards', path: '/rewards' },
 ];
 
-const SECTION = 'border-t border-line';
-const INNER = 'mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16';
+/* ── Program terms ──────────────────────────────────────────────────────────
+ * Earning and redemption tiers: Domino's own September 2023 announcement.
+ * Daily limit, tip exclusion, 48-hour posting, one reward per order and the
+ * 180-day expiry: Domino's FAQ as quoted by AwardWallet, and The Points Guy.
+ */
+const POINTS_PER_ORDER = 10;
+const MIN_ORDER = 5;
+const EXPIRY_DAYS = 180;
 
-const REWARDS_FAQS = [
+/* ── Reward values, from the prices we checked ──────────────────────────── */
+type Size = { name: string; price: number; verified?: boolean };
+const sizeOf = (slug: string, name: string): Size | undefined =>
+  getMenuItem(slug)?.sizes.find((s) => s.name === name);
+
+const BITES = sizeOf('bread-bites', 'Parmesan'); // 16 pieces
+const WATER = sizeOf('bottled-drinks', 'Dasani water'); // 20 oz
+const SCB = sizeOf('stuffed-cheesy-bread', 'Classic');
+const PASTA = sizeOf('chicken-alfredo-pasta', 'Chicken Alfredo');
+const SANDWICH = sizeOf('oven-baked-sandwiches', 'Italian');
+const PIZZA: Size = { name: 'Medium 2-topping', price: REWARD_VALUE_EST, verified: false };
+
+const cents = (price: number, points: number) => (price / points) * 100;
+
+/*
+ * A second store for comparison: menu prices The Points Guy published for one
+ * north Georgia Domino's in its July 16, 2026 guide. Reported, not checked by us.
+ */
+const GEORGIA = {
+  dip: 1.06,
+  drink: 3.2,
+  bites16: 6.41,
+  bites32: 8.55,
+  scb: 9.08,
+  pizza: 17.64,
+  pasta: 9.08,
+  sandwich: 9.08,
+  cakes: 9.08,
+};
+const COMPARE: { item: string; points: number; ours?: Size; theirs: number }[] = [
+  { item: '16-piece Bread Bites', points: 20, ours: BITES, theirs: GEORGIA.bites16 },
+  { item: '20 oz drink', points: 20, ours: WATER, theirs: GEORGIA.drink },
+  { item: 'Dipping cup', points: 20, theirs: GEORGIA.dip },
+  { item: 'Stuffed Cheesy Bread', points: 40, ours: SCB, theirs: GEORGIA.scb },
+  { item: '32-piece Bread Bites', points: 40, theirs: GEORGIA.bites32 },
+  { item: 'Medium 2-topping pizza', points: 60, ours: PIZZA, theirs: GEORGIA.pizza },
+  { item: 'Oven-Baked Sandwich', points: 60, ours: SANDWICH, theirs: GEORGIA.sandwich },
+  { item: 'Pasta', points: 60, ours: PASTA, theirs: GEORGIA.pasta },
+  { item: '3-piece Lava Crunch Cakes', points: 60, theirs: GEORGIA.cakes },
+];
+
+type Reward = { item: string; href?: string; size?: Size; note?: string };
+const TIERS: { points: number; orders: number; rewards: Reward[] }[] = [
   {
-    question: `How do ${BRAND.name} rewards points work?`,
-    answer:
-      'You earn 10 points on each signed-in order of $5 or more, for one order per calendar day. At 60 points — six orders — you can redeem a free medium 2-topping pizza; smaller rewards unlock at 20 and 40 points. Only one reward can be redeemed per order.',
+    points: 20,
+    orders: 2,
+    rewards: [
+      { item: '16-piece Parmesan Bread Bites', href: '/menus-prices/bread-bites', size: BITES },
+      { item: '20 oz drink', href: '/menus-prices/bottled-drinks', size: WATER, note: 'priced as a 20 oz Dasani' },
+      { item: 'Dipping cup', note: 'not priced by us' },
+    ],
   },
   {
-    question: 'Do rewards points depend on how much I spend?',
-    answer:
-      'No. Every qualifying order earns the same 10 points, so a fifteen-dollar order and a sixty-dollar order earn exactly the same. That makes frequent small orders far more efficient than occasional large ones — as long as they fall on different days, because only one order a day earns points.',
+    points: 40,
+    orders: 4,
+    rewards: [
+      { item: 'Stuffed Cheesy Bread', href: '/menus-prices/stuffed-cheesy-bread', size: SCB },
+      { item: '32-piece Bread Bites', note: 'in a 2026 report; not priced' },
+      { item: 'Bread Twists', note: 'in the 2023 list; not priced' },
+    ],
   },
   {
-    question: 'How many orders do I need for a free pizza?',
-    answer:
-      'Six qualifying orders. A medium 2-topping pizza is about $14.99 at our estimated menu price, so each order generates roughly $2.50 of value — about 17% back on a fifteen-dollar order, and about 4% on a sixty-dollar one.',
-  },
-  {
-    question: 'Do carryout orders earn points?',
-    answer:
-      'Yes. The 10 points are earned on any signed-in order of $5 or more, carryout included. Since carryout is also the cheapest way to order, it is the best combination available.',
-  },
-  {
-    question: 'Do points expire?',
-    answer:
-      'Yes, after 180 days with no account activity — no points earned or redeemed. Any qualifying order resets that window for your whole balance, so an occasional order protects everything you have built up.',
-  },
-  {
-    question: 'Can I use a reward and a deal on the same order?',
-    answer:
-      'We could not confirm this from Domino’s published terms, and it may vary. Add the deal first, then try to redeem in the cart: the total shows straight away whether both applied. Only one reward can be redeemed per order either way.',
-  },
-  {
-    question: 'Do orders through a third-party delivery app earn points?',
-    answer:
-      'Not as a rule, because the order is placed on the delivery app’s account rather than your Domino’s account. Check before you assume otherwise, and remember those apps often carry their own fees on top.',
-  },
-  {
-    question: 'Is a rewards program actually worth joining?',
-    answer:
-      'For a regular orderer, yes — signing up costs nothing and roughly $2.50 back per order adds up. The honest caveat is behavioral: these schemes exist to increase how often you order, and they work. If a points balance is nudging you into ordering more often than you otherwise would, the program is making money from you rather than the other way round.',
+    points: 60,
+    orders: 6,
+    rewards: [
+      { item: 'Medium 2-topping pizza', href: '/menus-prices/hand-tossed-build-your-own', size: PIZZA, note: 'our estimate' },
+      { item: 'Oven-Baked Sandwich', href: '/menus-prices/oven-baked-sandwiches', size: SANDWICH },
+      { item: 'Pasta', href: '/menus-prices/chicken-alfredo-pasta', size: PASTA },
+      { item: '3-piece Chocolate Lava Crunch Cakes', note: 'not priced by us' },
+    ],
   },
 ];
 
-/* Title budget is ~45 characters before the site name is appended. */
-export const metadata: Metadata = generatePageSEO({
-  title: `${BRAND.name} Rewards: What Points Are Worth`,
-  description:
-    'How Domino’s Rewards points work: 10 per order, not per dollar. What a free pizza ' +
-    'costs you in orders, when points expire, and mistakes that waste them.',
-  path: '/rewards',
-  keywords: [
-    'dominos rewards',
-    'dominos points',
-    'pizza loyalty points',
-    'how many points for a free pizza',
-    'dominos rewards explained',
-  ],
-});
+/* Best and worst value per point among the rewards we could price. */
+const PRICED = TIERS.flatMap((t) =>
+  t.rewards.filter((r) => r.size).map((r) => ({ ...r, points: t.points, c: cents(r.size!.price, t.points) })),
+);
+const BEST = PRICED.reduce((a, b) => (b.c > a.c ? b : a));
+const WORST = PRICED.reduce((a, b) => (b.c < a.c ? b : a));
 
-/** Worked example. Figures are illustrative and stated as such on the page. */
-const VALUE_ROWS = [
-  { orders: '1 order', points: '10 points', redeem: '—', value: '—' },
-  { orders: '3 orders', points: '30 points', redeem: 'Halfway there', value: '—' },
-  { orders: '6 orders', points: '60 points', redeem: 'Free medium 2-topping pizza', value: '~$14.99 est.' },
-  { orders: '12 orders', points: '120 points', redeem: 'Two free pizzas', value: '~$29.98 est.' },
-];
+/* Three ways to spend 60 points (six qualifying orders). */
+const PLANS = [
+  BITES && {
+    title: 'Bread Bites three times',
+    how: 'Redeem 20 points on three separate orders',
+    total: BITES.price * 3,
+    verified: Boolean(BITES.verified),
+  },
+  {
+    title: 'One medium pizza',
+    how: 'Save all 60 points for one redemption',
+    total: PIZZA.price,
+    verified: false,
+  },
+  PASTA && {
+    title: 'One pasta',
+    how: 'Spend all 60 points on the pasta',
+    total: PASTA.price,
+    verified: Boolean(PASTA.verified),
+  },
+].filter((p): p is NonNullable<typeof p> => Boolean(p));
 
-/** Rewards in context: the other levers on the same order, ranked honestly. */
-const LEVERS = [
-  {
-    lever: 'Switch to carryout',
-    saving: '$13 – $18',
-    effort: 'Pick it up yourself',
-    href: '/delivery-near-me',
-  },
-  {
-    lever: 'Order from a bundle, not the menu',
-    saving: '$2 – $8',
-    effort: '90 seconds of comparing',
-    href: '/coupons',
-  },
-  {
-    lever: 'Buy drinks elsewhere',
-    saving: '$2 – $5',
-    effort: 'One extra stop',
-    href: '/drinks',
-  },
-  {
-    lever: 'Rewards points',
-    saving: '~$2.50 per order',
-    effort: 'Sign in before ordering',
-    href: '/rewards',
-  },
-];
+const ORDER_SIZES = [10, 20, 40];
+const pct = (perOrder: number, order: number) => Math.round((perOrder / order) * 100);
 
-const Optimize = [
+const RULES = [
   {
-    icon: Gift,
-    title: 'Sign in every single time',
-    body: 'Including on carryout, including on a small order, including when you are in a hurry. This is the one that costs people the most and takes the least effort to fix.',
+    icon: Coins,
+    title: `${POINTS_PER_ORDER} points per order`,
+    body: `Any signed-in order of $${MIN_ORDER} or more earns the same ${POINTS_PER_ORDER} points. Tips and donations do not count toward the $${MIN_ORDER}.`,
+  },
+  {
+    icon: CalendarDays,
+    title: 'One order a day',
+    body: 'Only one order per calendar day earns points. A second order the same day earns nothing.',
   },
   {
     icon: Gift,
-    title: 'Remember carryout earns too',
-    body: 'Carryout orders of $5 or more earn the same 10 points as delivery. Since carryout is also the cheapest way to order, it is the best combination available: lowest price and full points on the same transaction.',
+    title: 'One reward per order',
+    body: 'Rewards unlock at 20, 40 and 60 points, and you can redeem one per order, online or in the app.',
   },
   {
-    icon: Gift,
-    title: 'Space your orders across days',
-    body: 'Only one order per calendar day earns points. Two orders on the same day — lunch and dinner, say — earn 10 points, not 20.',
-  },
-  {
-    icon: Gift,
-    title: 'Use both toppings on the free pizza',
-    body: 'The 60-point reward is a medium pizza with up to two toppings. A plain cheese uses the same points and gives you less, so pick the two toppings you would have paid for.',
+    icon: CalendarClock,
+    title: `${EXPIRY_DAYS} days to expiry`,
+    body: `Points expire after ${EXPIRY_DAYS} days with no earning or redeeming. Any qualifying order resets the clock.`,
   },
 ];
 
 const MISTAKES = [
   {
+    title: 'Two orders on the same day',
+    body: 'Lunch and dinner on one day earn 10 points, not 20. If you order twice in a week, put the orders on different days.',
+  },
+  {
+    title: 'Counting the tip toward the $5',
+    body: `The minimum is measured before tips and donations. A $4.50 order with a $1 tip earns nothing.`,
+  },
+  {
+    title: 'Spending 60 points on pasta or a sandwich',
+    body:
+      PASTA && SANDWICH
+        ? `The pasta was ${usd(PASTA.price)} and the sandwich ${usd(SANDWICH.price)} in the cart we checked. The same 60 points get a medium 2-topping pizza, which we estimate at ${usd(PIZZA.price)} and The Points Guy found at ${usd(GEORGIA.pizza)} in north Georgia.`
+        : 'Pasta and sandwiches are the cheapest items on the 60-point list, so they give the least back for the points.',
+  },
+  {
     title: 'Checking out as a guest',
-    body: 'Points do not attach to guest orders, and you should not count on them being added afterwards. Every guest checkout is roughly $2.50 of value thrown away for the sake of skipping a ten-second sign-in.',
+    body: 'Points are tied to your Domino’s profile. An order placed without signing in has nothing to attach them to.',
   },
   {
-    title: 'Falling under the order minimum',
-    body: 'An order has to be $5 or more to earn anything. An order a few cents under the line earns zero points, not a reduced number.',
-  },
-  {
-    title: 'Running two accounts in one household',
-    body: 'Two people ordering under separate accounts split the points, so each takes twice as long to reach 60. One shared account reaches the free pizza sooner — just keep the orders on different days.',
-  },
-  {
-    title: 'Letting the balance expire',
-    body: 'Points lapse after 180 days with no activity. If you order only a few times a year, one small qualifying order before the window closes keeps the whole balance alive.',
-  },
-  {
-    title: 'Ordering through an aggregator app',
-    body: 'An order placed on a third-party delivery app is not placed on your Domino’s account, so do not expect it to earn points.',
+    title: 'Letting six months pass',
+    body: `After ${EXPIRY_DAYS} days with no activity the whole balance goes. If you order only a few times a year, one small order before the deadline keeps it.`,
   },
 ];
 
+/** Rewards next to the other ways to cut the same order. Same figures as the home page. */
+const LEVERS = [
+  { lever: 'Switch to carryout', saving: '$13 to $18', effort: 'Pick it up yourself', href: '/posts/carryout-vs-delivery-which-is-cheaper' },
+  { lever: 'Order from a deal, not the menu', saving: '$2 to $8', effort: 'Open the deals page first', href: '/coupons' },
+  { lever: 'Buy drinks elsewhere', saving: '$2 to $5', effort: 'One extra stop', href: '/drinks' },
+  { lever: 'Rewards points', saving: `About ${usd(PIZZA.price / 6)} an order`, effort: 'Sign in before you pay', href: '#value' },
+];
+
+const FAQS = [
+  {
+    question: `How do ${BRAND.name} Rewards points work?`,
+    answer: `You earn ${POINTS_PER_ORDER} points on each signed-in order of $${MIN_ORDER} or more, not counting tips or donations, for one order per calendar day. Rewards unlock at 20, 40 and 60 points, and you can redeem one reward per order on the website or app.`,
+  },
+  {
+    question: `How many orders does a free ${BRAND.name} pizza take?`,
+    answer: `Six qualifying orders on six different days. That gives 60 points, the price of a medium 2-topping pizza, which we estimate at ${usd(PIZZA.price)} at menu price.`,
+  },
+  {
+    question: `What is the best ${BRAND.name} reward to spend points on?`,
+    answer: `By value per point, ${BEST.item} at ${BEST.points} points: ${usd(BEST.size!.price)} of food, about ${BEST.c.toFixed(0)} cents a point. The weakest is ${WORST.item.toLowerCase()} at ${WORST.points} points, about ${WORST.c.toFixed(0)} cents a point. Prices are from the Columbus, Ohio store we checked on ${checkedDate}; a north Georgia store priced by The Points Guy in 2026 gave the same ranking.`,
+  },
+  {
+    question: 'Is it better to save for the free pizza or spend points early?',
+    answer: `Check two prices at your store: 16-piece Bread Bites and a medium 2-topping pizza. If the pizza costs less than three times the Bread Bites, spending 20 points at a time gets more food. At our Columbus store three Bread Bites came to ${BITES ? usd(BITES.price * 3) : 'more than the pizza'}; in north Georgia, ${usd(GEORGIA.bites16 * 3)} against a ${usd(GEORGIA.pizza)} pizza.`,
+  },
+  {
+    question: 'Does every Domino’s take part in Rewards?',
+    answer: 'No. Not every US city has a participating store, and stores outside the US are not part of the program. The app shows whether your store takes part once you choose it.',
+  },
+  {
+    question: `Do ${BRAND.name} Rewards points expire?`,
+    answer: `Yes, after ${EXPIRY_DAYS} days with no earning or redeeming on the account. Any qualifying order resets that window for the whole balance. Bonus points from promotions can carry their own expiry dates.`,
+  },
+  {
+    question: 'Does the tip count toward the $5 minimum?',
+    answer: `No. The $${MIN_ORDER} is measured before tips and donations, so the food has to reach $${MIN_ORDER} on its own.`,
+  },
+  {
+    question: 'Can I earn points on two orders in one day?',
+    answer: 'No. Only one order per calendar day earns points, so a second order that day earns nothing even if it is over the minimum.',
+  },
+  {
+    question: 'Can I use two rewards on one order?',
+    answer: 'No. One reward can be redeemed per order. If you have 40 points, you can take two 20-point rewards, but only on two different orders.',
+  },
+  {
+    question: 'How long do points take to show up?',
+    answer: 'Points are reported to post about 48 hours after the order, so points from tonight’s order may not be there for tomorrow’s.',
+  },
+  {
+    question: 'Is Domino’s Rewards worth joining?',
+    answer: `If you order more than a few times a year, yes. It is free, and six orders return a medium pizza or three orders of Bread Bites. It is not worth placing an order you did not want just to reach the next tier: spending $${MIN_ORDER}+ to move 10 points closer is not a saving.`,
+  },
+];
+
+export const metadata: Metadata = generatePageSEO({
+  title: `${BRAND.name} Rewards: What Each Reward Is Worth`,
+  description:
+    'Domino’s Rewards gives 10 points per $5 order, one order a day. We priced every reward at a real store: Bread Bites give 30¢ a point, pasta 14¢.',
+  path: '/rewards',
+  keywords: [
+    'dominos rewards',
+    'dominos rewards points',
+    'dominos rewards menu',
+    'how many points for a free pizza dominos',
+    'do dominos points expire',
+    'best dominos reward',
+  ],
+});
+
 export default function RewardsPage() {
   return (
-    <>
-      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(REWARDS_FAQS)]} />
-
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <Breadcrumbs crumbs={CRUMBS} />
+    <MontserratScope className="-mb-20">
+      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(FAQS)]} />
+      <div className={GRAY}>
+        <div className="mx-auto max-w-5xl px-4">
+          <Breadcrumbs crumbs={CRUMBS} />
+        </div>
       </div>
 
-      <header className="border-b border-line bg-surface-alt">
-        <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
-            Pizza rewards, explained: what the points are actually worth
-          </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-            Pizza loyalty schemes are unusual, and the way they are unusual inverts the
-            normal logic of rewards programs. Understanding one design choice tells you
-            everything about how to use them well.
-          </p>
-          <LastUpdated date={PAGE_UPDATED} className="mt-5" />
-          <div className="relative mt-7 aspect-[21/9] overflow-hidden rounded-card border border-line">
+      <HeroSplit
+        eyebrow={`${BRAND.name} Rewards`}
+        title="What every reward is really worth"
+        updated={PAGE_UPDATED}
+        intro={
+          <>
+            {POINTS_PER_ORDER} points for every order of ${MIN_ORDER} or more, whatever you spend. We priced each reward at a
+            real store to show which ones give you the most food for your points.
+          </>
+        }
+        aside={
+          <ul className="grid gap-3">
+            {TIERS.map((t, i) => (
+              <li key={t.points} className={`flex items-center gap-5 ${EDGE} ${i === 2 ? 'border-l-4 border-l-brand' : ''} ${WHITE} px-5 py-4`}>
+                <span className="font-heading text-[2.2rem] font-extrabold leading-none text-brand">{t.points}</span>
+                <span className="text-[14px] leading-snug text-[#374151]">
+                  <span className="block font-bold uppercase tracking-[0.06em] text-[#111827]">points · {t.orders} orders</span>
+                  {t.rewards.map((r) => r.item).slice(0, 2).join(', ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        }
+      />
+
+      {/* ── The rules ──────────────────────────────────────────────────── */}
+      <section aria-labelledby="rules" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="rules"
+          title="How the program works"
+          sub="Four rules decide everything. The one most people miss is the daily limit."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1fr_1.15fr]">
+          <div className={`relative min-h-[260px] overflow-hidden ${EDGE}`}>
             <Image
               src="/images/rewards-hero.jpg"
               alt="A phone showing a pizza ordering app next to a wrapped pizza box"
               fill
               priority
-              sizes="(max-width: 768px) 100vw, 1024px"
+              sizes="(max-width: 1024px) 100vw, 480px"
               className="object-cover"
             />
           </div>
-        </div>
-      </header>
-
-      {/* ── How they work ────────────────────────────────────────────────── */}
-      <section aria-labelledby="how-it-works" className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-          The one thing to understand
-        </p>
-        <h2
-          id="how-it-works"
-          className="mt-2.5 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-        >
-          Points per order, not per dollar
-        </h2>
-        <div className="prose-guide mt-5 max-w-3xl">
-          <p>
-            Airlines, supermarkets and credit cards award points in proportion to spending:
-            spend twice as much, earn twice as much. Domino’s Rewards does not work that
-            way. It awards 10 points for each signed-in order of $5 or more, which means a fifteen-dollar order and a sixty-dollar order earn
-            the same.
-          </p>
-          <p>
-            Everything useful about optimizing these programs follows from that single
-            fact. The scheme rewards <strong>frequency</strong>, not spending. If you were
-            going to place one sixty-dollar order and could reasonably split it into two
-            thirty-dollar orders on different days (only one order a day earns), you earn twice the points for exactly
-            the same total spend.
-          </p>
-          <p>
-            It also explains why the advice you have absorbed from other loyalty schemes
-            actively misleads you here. Saving up for one big order is the right move on an
-            airline card and the wrong move on a pizza account.
-          </p>
-        </div>
-      </section>
-
-      {/* ── What the points are worth ────────────────────────────────────── */}
-      <section aria-labelledby="worth" className={SECTION}>
-        <div className={INNER}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-            The arithmetic
-          </p>
-          <h2
-            id="worth"
-            className="mt-2.5 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-          >
-            What a free pizza actually costs you
-          </h2>
-          <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-ink-muted">
-            At ten points per qualifying order and sixty points for a free medium 2-topping
-            pizza, here is what the balance is worth as it builds.
-          </p>
-
-          <div className="table-scroll mt-6 overflow-hidden rounded-card border border-line">
-            <table className="w-full min-w-[34rem] text-[15px]">
-              <caption className="sr-only">
-                Example of how a pizza rewards balance builds and what it redeems for
-              </caption>
-              <thead>
-                <tr className="bg-navy text-left text-[11px] uppercase tracking-wide text-white">
-                  <th scope="col" className="px-4 py-3 font-bold">
-                    Orders placed
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-bold">
-                    Balance
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-bold">
-                    Redeems for
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-bold">
-                    Menu value
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {VALUE_ROWS.map((row, i) => (
-                  <tr
-                    key={row.orders}
-                    className={`border-t border-line ${
-                      i % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'
-                    }`}
-                  >
-                    <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">
-                      {row.orders}
-                    </th>
-                    <td className="px-4 py-3 tabular-nums text-ink-muted">{row.points}</td>
-                    <td className="px-4 py-3 text-ink-muted">{row.redeem}</td>
-                    <td className="px-4 py-3 text-right font-extrabold tabular-nums text-brand">
-                      {row.value}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <PriceNote className="mt-3" />
-
-          <div className="prose-guide mt-6 max-w-3xl text-[15px]">
-            <p>
-              Six orders earning a medium 2-topping pizza worth about {CURRENCY_SYMBOL}14.99
-              (our estimate: the checked large cheese price scaled down, plus two toppings)
-              means each order generates roughly {CURRENCY_SYMBOL}2.50 of value. What that
-              is worth as a percentage depends entirely on your order size: on a
-              fifteen-dollar order it is about 17% back, and on a sixty-dollar family order
-              about 4%.
-            </p>
-            <p>
-              That is the number worth carrying around. It is real money, it costs nothing
-              to collect, and it is also — as the next section sets out — the smallest of
-              the four levers available to you.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Rewards in context ───────────────────────────────────────────── */}
-      <section aria-labelledby="context" className={SECTION}>
-        <div className={INNER}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-            Honest perspective
-          </p>
-          <h2
-            id="context"
-            className="mt-2.5 flex items-center gap-3 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-          >
-            <Scale className="h-7 w-7 shrink-0 text-brand" aria-hidden="true" />
-            Where rewards rank against everything else
-          </h2>
-          <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-ink-muted">
-            Loyalty points get more attention than they deserve, because they feel like a
-            reward rather than a discount. Measured on one order, here is how they compare
-            with the other things you can do.
-          </p>
-
-          <div className="table-scroll mt-6 overflow-hidden rounded-card border border-line">
-            <table className="w-full min-w-[36rem] text-[15px]">
-              <caption className="sr-only">
-                Typical saving from each money-saving lever on a single pizza order
-              </caption>
-              <thead>
-                <tr className="bg-navy text-left text-[11px] uppercase tracking-wide text-white">
-                  <th scope="col" className="px-4 py-3 font-bold">
-                    What you do
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-bold">
-                    Typical saving
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-bold">
-                    What it costs you
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {LEVERS.map((row, i) => (
-                  <tr
-                    key={row.lever}
-                    className={`border-t border-line ${
-                      i % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'
-                    }`}
-                  >
-                    <th scope="row" className="px-4 py-3 text-left font-semibold">
-                      <Link
-                        href={row.href}
-                        className="text-ink hover:text-brand hover:underline"
-                      >
-                        {row.lever}
-                      </Link>
-                    </th>
-                    <td className="px-4 py-3 text-right font-extrabold tabular-nums text-brand">
-                      {row.saving}
-                    </td>
-                    <td className="px-4 py-3 text-ink-muted">{row.effort}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="prose-guide mt-6 max-w-3xl text-[15px]">
-            <p>
-              Rewards come last, and by a wide margin. That is not an argument against
-              joining — it takes ten seconds and the points accumulate whether you think
-              about them or not. It is an argument against treating a points balance as a
-              money-saving strategy. If you are signed in but still paying delivery fees on
-              a store four minutes from your house, you are optimizing the smallest number
-              on the page.
-            </p>
-            <p>
-              The combination that actually works is boring: pick it up yourself, order from
-              a bundle, skip the drinks, and be signed in while you do all three. Our{' '}
-              <Link href="/posts/how-to-save-money-on-pizza-delivery">
-                full money-saving guide
-              </Link>{' '}
-              ranks all eleven tactics by how much each one moves the total.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <AdSlot slotId="rewards-mid" className="py-8" />
-
-      {/* ── Optimize ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="optimize" className={SECTION}>
-        <div className={INNER}>
-          <h2
-            id="optimize"
-            className="flex items-center gap-3 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-          >
-            <TrendingUp className="h-7 w-7 shrink-0 text-brand" aria-hidden="true" />
-            Four ways to get more from the same spend
-          </h2>
-          <div className="mt-7 grid gap-5 sm:grid-cols-2">
-            {Optimize.map((tip) => (
-              <article
-                key={tip.title}
-                className="rounded-card border border-line bg-surface p-5"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                  <tip.icon className="h-5 w-5" aria-hidden="true" />
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {RULES.map((r) => (
+              <li key={r.title} className={`${EDGE} ${GRAY} p-5`}>
+                <span className="flex h-10 w-10 items-center justify-center border border-navy/25 bg-navy-soft text-navy">
+                  <r.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 text-lg font-extrabold text-ink">{tip.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{tip.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Mistakes ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="mistakes" className={SECTION}>
-        <div className={INNER}>
-          <h2
-            id="mistakes"
-            className="flex items-center gap-3 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-          >
-            <AlertTriangle className="h-7 w-7 shrink-0 text-brand" aria-hidden="true" />
-            Five mistakes that throw points away
-          </h2>
-          <ol className="mt-7 max-w-3xl space-y-4">
-            {MISTAKES.map((m, i) => (
-              <li
-                key={m.title}
-                className="flex gap-4 rounded-card border border-line bg-surface p-5"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-extrabold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-base font-extrabold text-ink">{m.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">{m.body}</p>
-                </div>
+                <h3 className={`mt-3 text-[15px] font-extrabold uppercase tracking-[0.03em] ${INK}`}>{r.title}</h3>
+                <p className={`mt-1.5 text-[14.5px] leading-relaxed ${BODY}`}>{r.body}</p>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
+        <p className={`mx-auto mt-6 max-w-3xl text-center text-[15.5px] leading-relaxed ${BODY}`}>
+          Because the points are the same at $5 and at $50, the program pays for how often you order,
+          not how much you spend. Two $20 orders on different days earn twice what one $40 order does.
+        </p>
       </section>
 
-      {/* ── Honest answer ────────────────────────────────────────────────── */}
-      <section aria-labelledby="honest" className={SECTION}>
-        <div className={INNER}>
-          <h2
-            id="honest"
-            className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]"
-          >
-            Are they worth joining? An honest answer
-          </h2>
-          <div className="prose-guide mt-5 max-w-3xl">
-            <p>
-              Yes, with a caveat. Signing up costs nothing and the effective discount for a
-              regular orderer is meaningful. Six $20 orders earn 60 points, and a free medium
-              2-topping pizza is worth about $14.99 at our estimated menu price — about 12% back.
-              On smaller orders the percentage is higher; on large ones it is lower.
-            </p>
-            <p>
-              The caveat is behavioral. These schemes exist to increase order frequency,
-              and they work. If the existence of a points balance is nudging you into
-              ordering pizza more often than you otherwise would, the program is making
-              money from you rather than the other way round. That is not a reason to avoid
-              it — it is a reason to be honest with yourself about which is happening.
-            </p>
-            <p>
-              One practical test: if you find yourself placing an order you did not want in
-              order to reach a threshold, the math has already failed. Spending fifteen
-              dollars to unlock two dollars of value is not a saving, however satisfying the
-              progress bar looks.
-            </p>
-          </div>
+      {/* ── Every reward, priced ───────────────────────────────────────── */}
+      <section aria-labelledby="value" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="value"
+          title="Every reward, and what it is worth"
+          sub={`Menu prices from the Columbus, Ohio store we checked on ${checkedDate}, divided by the points each reward costs.`}
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3">
+          {TIERS.map((t) => (
+            <div key={t.points} className={`flex flex-col ${EDGE} ${WHITE}`}>
+              <div className="border-b border-[#E5E7EB] px-5 py-5 text-center">
+                <p className="font-heading text-[2.4rem] font-extrabold leading-none text-brand">{t.points}</p>
+                <p className={`mt-1 text-[12px] font-bold uppercase tracking-[0.12em] ${MUTED}`}>
+                  points · {t.orders} orders
+                </p>
+              </div>
+              <ul className="flex-1 divide-y divide-[#E5E7EB]">
+                {t.rewards.map((r) => {
+                  const best = r.item === BEST.item;
+                  return (
+                    <li key={r.item} className={`px-5 py-3.5 ${best ? 'bg-navy-soft' : ''}`}>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className={`text-[14.5px] font-semibold ${INK}`}>
+                          {r.href ? (
+                            <Link href={r.href} className="hover:text-navy hover:underline">
+                              {r.item}
+                            </Link>
+                          ) : (
+                            r.item
+                          )}
+                        </span>
+                        {r.size ? (
+                          <span className="shrink-0 text-[14.5px] font-extrabold text-brand">
+                            <PriceTag price={r.size.price} verified={r.size.verified} />
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className={`mt-0.5 text-[12.5px] ${MUTED}`}>
+                        {r.size ? (
+                          <>
+                            <strong className={best ? 'text-navy-dark' : INK}>
+                              {cents(r.size.price, t.points).toFixed(1)}¢ a point
+                            </strong>
+                            {best ? ' · best value' : ''}
+                            {r.note ? ` · ${r.note}` : ''}
+                          </>
+                        ) : (
+                          r.note
+                        )}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className={`mx-auto mt-6 max-w-3xl text-center text-[13.5px] leading-relaxed ${MUTED}`}>
+          The reward list is Domino’s 2023 announcement, checked against a 2026 report from one store.
+          The 40-point list differs between them, so check what your store’s app shows.
+        </p>
+      </section>
 
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              href="/coupons"
-              className="inline-flex items-center gap-2 rounded-md bg-brand px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
+      {/* ── Best way to spend 60 points ────────────────────────────────── */}
+      <section aria-labelledby="spend" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="spend"
+          title="Three ways to spend 60 points"
+          sub="Six orders earn 60 points. What you get for them depends on when you redeem."
+        />
+        <div className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-3">
+          {PLANS.map((p, i) => (
+            <div
+              key={p.title}
+              className={`${EDGE} ${i === 0 ? 'border-t-4 border-t-brand' : ''} ${GRAY} px-5 py-6 text-center`}
             >
-              Deal types worth using alongside rewards
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/menus-prices"
-              className="inline-flex items-center gap-2 rounded-md border border-navy px-5 py-3 text-sm font-bold text-navy transition-colors hover:bg-navy hover:text-white"
-            >
-              Menu & prices
-            </Link>
+              <p className={`text-[12px] font-bold uppercase tracking-[0.12em] ${i === 0 ? 'text-brand' : MUTED}`}>
+                {i === 0 ? 'Most food' : i === 1 ? 'One big reward' : 'Least food'}
+              </p>
+              <h3 className={`mt-2 font-heading text-[17px] font-extrabold uppercase ${INK}`}>{p.title}</h3>
+              <p className="mt-3 font-heading text-[2rem] font-extrabold leading-none text-brand">
+                {usd(p.total)}
+                {p.verified ? null : <span className={`ml-1 text-[13px] font-semibold ${MUTED}`}>est.</span>}
+              </p>
+              <p className={`mt-3 text-[14px] leading-relaxed ${BODY}`}>{p.how}</p>
+              <p className={`mt-1 text-[13px] ${MUTED}`}>{usd(Math.round(Math.round(p.total * 100) / 6) / 100)} back per order</p>
+            </div>
+          ))}
+        </div>
+        <div className={`mx-auto mt-8 max-w-3xl space-y-4 text-[16px] leading-[1.75] ${BODY}`}>
+          {BITES ? (
+            <p>
+              Spending points as soon as you reach 20 gets more food than saving for the pizza. Three orders
+              of Bread Bites come to {usd(BITES.price * 3)} at the price we checked, against about{' '}
+              {usd(PIZZA.price)} for the medium pizza by our estimate. The catch is that it is three sides,
+              not a meal.
+            </p>
+          ) : null}
+          <p>
+            Our pizza figure is an estimate and probably on the low side: The Points Guy found a medium
+            2-topping at {usd(GEORGIA.pizza)} in north Georgia this year. Even there, three orders of Bread
+            Bites came to {usd(GEORGIA.bites16 * 3)}, so the order of the three plans holds at both stores.
+          </p>
+          <p className={`${EDGE} ${GRAY} px-5 py-4`}>
+            <strong className={INK}>The rule for your store:</strong> look up the price of 16-piece Bread
+            Bites and of a medium 2-topping pizza. If the pizza costs less than three times the Bread
+            Bites, small rewards give more food. If it costs more, save for the pizza. Either way, skip
+            the pasta and sandwiches: they are the cheapest things on the 60-point list.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Two stores compared ─────────────────────────────────────────── */}
+      <section aria-labelledby="two-stores" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="two-stores"
+          title="Two stores, same ranking"
+          sub="Our Columbus prices next to a north Georgia store priced by The Points Guy in July 2026. The prices differ; the order of the rewards barely does."
+        />
+        <div className={`mx-auto mt-10 max-w-4xl relative overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[36rem] text-left text-[14.5px]">
+            <caption className="sr-only">Reward values per point at two Domino’s stores</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-bold">Reward</th>
+                <th scope="col" className="px-3 py-3 text-right font-bold">Points</th>
+                <th scope="col" className="px-3 py-3 text-right font-bold">Columbus, OH</th>
+                <th scope="col" className="px-3 py-3 text-right font-bold">North Georgia</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {COMPARE.map((row) => (
+                <tr key={row.item}>
+                  <th scope="row" className={`px-4 py-3 font-semibold ${INK}`}>{row.item}</th>
+                  <td className="px-3 py-3 text-right tabular-nums">{row.points}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">
+                    {row.ours ? (
+                      <>
+                        <span className="font-bold text-brand">
+                          <PriceTag price={row.ours.price} verified={row.ours.verified} />
+                        </span>
+                        <span className={`block text-[12.5px] ${MUTED}`}>
+                          {cents(row.ours.price, row.points).toFixed(0)}¢ a point
+                        </span>
+                      </>
+                    ) : (
+                      <span className={`text-[13px] ${MUTED}`}>not priced</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-3 text-right tabular-nums">
+                    <span className={`font-bold ${INK}`}>{usd(row.theirs)}</span>
+                    <span className={`block text-[12.5px] ${MUTED}`}>
+                      {cents(row.theirs, row.points).toFixed(0)}¢ a point
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`mx-auto mt-5 max-w-3xl text-center text-[14.5px] leading-relaxed ${BODY}`}>
+          At both stores the 16-piece Bread Bites give the most per point and the medium pizza comes
+          second. The dipping cup is the weakest reward on the list, at about 5¢ a point in Georgia.
+          Columbus drink price is for a 20 oz Dasani; Georgia figures are as published, not checked by us.
+        </p>
+      </section>
+
+      {/* ── What it is worth per order ─────────────────────────────────── */}
+      <section aria-labelledby="per-order" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="per-order"
+          title="What you get back per order"
+          sub="Because every order earns the same points, small orders get the biggest share back."
+        />
+        <div className={`mx-auto mt-10 max-w-3xl relative overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[30rem] text-left text-[14.5px]">
+            <caption className="sr-only">Share of each order returned in rewards, by order size and how points are spent</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-bold">Order size</th>
+                {PLANS.slice(0, 2).map((p) => (
+                  <th key={p.title} scope="col" className="px-4 py-3 text-right font-bold">
+                    {p.title}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {ORDER_SIZES.map((o) => (
+                <tr key={o}>
+                  <th scope="row" className={`px-4 py-3 font-semibold ${INK}`}>
+                    ${o} order
+                  </th>
+                  {PLANS.slice(0, 2).map((p) => (
+                    <td key={p.title} className="px-4 py-3 text-right font-extrabold tabular-nums text-brand">
+                      {pct(p.total / 6, o)}%
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`mx-auto mt-5 max-w-3xl text-center text-[14.5px] leading-relaxed ${BODY}`}>
+          On a $10 carryout order the points are worth a quarter of what you paid or more. On a $40
+          family order they are worth well under a tenth, which is why rewards matter far less
+          than how you order.
+        </p>
+      </section>
+
+      {/* ── Mistakes ───────────────────────────────────────────────────── */}
+      <section aria-labelledby="mistakes" className={`${GRAY} ${BAND}`}>
+        <SectionHead id="mistakes" title="Five ways people lose points" />
+        <ol className="mx-auto mt-10 max-w-3xl space-y-3.5">
+          {MISTAKES.map((m, i) => (
+            <li key={m.title} className={`flex gap-4 ${EDGE} ${WHITE} p-5`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-navy font-heading text-[15px] font-extrabold text-white">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className={`text-[16.5px] font-bold ${INK}`}>{m.title}</h3>
+                <p className={`mt-1.5 text-[15px] leading-relaxed ${BODY}`}>{m.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <AdSlot slotId="rewards-mid" className="bg-[#F9FAFB] py-4" />
+
+      {/* ── Rewards against the other savings ──────────────────────────── */}
+      <section aria-labelledby="context" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="context"
+          title="Rewards against the other savings"
+          sub="On a single order, points are the smallest saving available. Use them on top of the others."
+        />
+        <div className={`mx-auto mt-10 max-w-3xl relative overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[30rem] text-left text-[14.5px]">
+            <caption className="sr-only">Typical saving from each way to pay less on one order</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-bold">What you do</th>
+                <th scope="col" className="px-4 py-3 text-right font-bold">Typical saving</th>
+                <th scope="col" className="px-4 py-3 font-bold">What it takes</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {LEVERS.map((l) => (
+                <tr key={l.lever}>
+                  <th scope="row" className="px-4 py-3 font-semibold">
+                    <Link href={l.href} className={`${INK} hover:text-navy hover:underline`}>
+                      {l.lever}
+                    </Link>
+                  </th>
+                  <td className="px-4 py-3 text-right font-extrabold tabular-nums text-brand">{l.saving}</td>
+                  <td className="px-4 py-3">{l.effort}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`mx-auto mt-5 max-w-3xl text-center text-[14.5px] leading-relaxed ${BODY}`}>
+          The order that saves the most is carryout, built inside a deal, without the drinks, with you
+          signed in. Our{' '}
+          <Link href="/posts/how-to-save-money-on-pizza-delivery" className={LINK}>
+            money-saving guide
+          </Link>{' '}
+          ranks all eleven ways to cut the total.
+        </p>
+      </section>
+
+      {/* ── Sources and gaps ───────────────────────────────────────────── */}
+      <section aria-labelledby="sources" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="sources"
+          title="Where these figures come from"
+          sub="Program rules are published or reported. Prices are from our own store check."
+        />
+        <SourceTable
+          rows={[
+            { figure: 'Points per $5+ order', value: `${POINTS_PER_ORDER}`, source: 'Published' },
+            { figure: 'Reward tiers', value: '20, 40, 60 points', source: 'Published' },
+            { figure: 'One earning order per day', value: '1', source: 'Reported' },
+            { figure: 'One reward per order', value: '1', source: 'Reported' },
+            { figure: 'Expiry after inactivity', value: `${EXPIRY_DAYS} days`, source: 'Reported' },
+            ...(BITES ? [{ figure: '16-piece Bread Bites', value: usd(BITES.price), source: 'Checked' as const }] : []),
+            ...(SCB ? [{ figure: 'Stuffed Cheesy Bread', value: usd(SCB.price), source: 'Checked' as const }] : []),
+            ...(PASTA ? [{ figure: 'Pasta', value: usd(PASTA.price), source: 'Checked' as const }] : []),
+            { figure: 'Medium 2-topping pizza', value: usd(PIZZA.price), source: 'Estimate' },
+            { figure: 'North Georgia reward prices', value: 'July 2026', source: 'Reported' },
+          ]}
+        />
+        <p className={`mx-auto mt-5 max-w-3xl text-[14px] leading-relaxed ${MUTED}`}>
+          Published: Domino’s{' '}
+          <a href="https://media.dominos.com/stories/dominos-rewards-story" className={LINK} rel="noopener" target="_blank">
+            September 2023 Rewards announcement
+          </a>
+          . Reported: the program FAQ as quoted by AwardWallet, and The Points Guy’s July 2026 guide, which is also the source of the north Georgia prices.
+        </p>
+        <div className="mx-auto mt-10 max-w-3xl">
+          <h3 className={`text-[16px] font-extrabold uppercase tracking-[0.03em] ${INK}`}>What we could not confirm</h3>
+          <div className="mt-4">
+            <NotChecked
+              items={[
+                'Whether a reward can be used on the same order as a coupon. Add both and the cart total will show it.',
+                'Whether orders placed through a third-party delivery app earn points. They are not placed on your Domino’s profile.',
+                'Which items your store lists at 40 points: Bread Twists in 2023, 32-piece Bread Bites in a 2026 report.',
+                'The current member-only deals, which change and are shown only in the app or after signing in.',
+              ]}
+            />
           </div>
         </div>
       </section>
 
-      {/* ── FAQ ──────────────────────────────────────────────────────────── */}
-      <section className={SECTION}>
-        <div className={INNER}>
-          <FaqAccordion
-            faqs={REWARDS_FAQS}
-            heading="Rewards questions we get asked"
-            headingId="rewards-faq"
-            className=""
-          />
-        </div>
-      </section>
-    </>
+      <FaqList id="faq" title="Rewards questions" faqs={FAQS} tone="white" />
+      <CtaBand />
+    </MontserratScope>
   );
 }

@@ -81,7 +81,7 @@ export default function HeroSection() {
               </Link>
               <Link
                 href="/coupons"
-                className="inline-flex items-center gap-2.5 border-2 border-[#111827] px-6 py-[14px] text-[14px] font-extrabold uppercase tracking-[0.06em] text-[#111827] transition-colors hover:bg-[#111827] hover:text-white"
+                className="inline-flex items-center gap-2.5 bg-navy px-6 py-4 text-[14px] font-extrabold uppercase tracking-[0.06em] text-white transition-colors hover:bg-navy-dark"
               >
                 Deals {'&'} coupons
               </Link>

@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Compass, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { MontserratScope } from '@/components/menu-pages/ui';
 import Header from '@/components/layout/Header';
+import { getMenuNav } from '@/lib/nav';
 import Footer from '@/components/layout/Footer';
 import { NAV_LINKS, SITE_NAME } from '@/lib/site-config';
+import posts from '@/data/posts.json';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -12,42 +15,40 @@ export const metadata: Metadata = {
 
 const POPULAR = [
   { href: '/menus-prices', label: 'Menu & prices', desc: '20 items with sizes, prices and calories' },
-  { href: '/coupons', label: 'Coupons & deal types', desc: 'Every offer structure, explained properly' },
-  { href: '/delivery-near-me', label: 'Delivery near me', desc: 'Zones, timing and what delivery really costs' },
-  { href: '/posts', label: 'Money-saving guides', desc: '18 long-form guides from our editorial team' },
-  { href: '/hours', label: 'Opening hours', desc: 'Last-order times and what changes near close' },
+  { href: '/coupons', label: 'Coupons & deals', desc: 'The deals we could confirm, and what each one saves' },
+  { href: '/delivery-near-me', label: 'Delivery cost', desc: 'What delivery adds to a real order, at every fee' },
+  { href: '/posts', label: 'Money-saving guides', desc: `${posts.length} guides, each built on checked prices or published data` },
+  { href: '/hours', label: 'Opening hours', desc: 'Opening and closing times across 297 stores' },
 ];
 
 export default function NotFound() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
+      <Header menuNav={getMenuNav()} />
       <main id="main" className="flex-1">
+        <MontserratScope>
         <div className="mx-auto max-w-4xl px-4 py-16">
-          <p className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-dark">
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            Error 404
-          </p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
+          <p className="text-[5rem] font-extrabold leading-none tracking-tight text-brand sm:text-[7rem]">404</p>
+          <h1 className="mt-4 text-[2rem] font-extrabold uppercase leading-tight tracking-[0.01em] text-[#111827] sm:text-[2.6rem]">
             We could not find that page
           </h1>
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-            The address may be mistyped, or the page may have moved as the site has grown.
-            Nothing on {SITE_NAME} has been deleted without a redirect, so a working link
-            to what you wanted almost certainly exists below.
+            The address may be mistyped, or the page may have moved. {SITE_NAME} has{' '}
+            {posts.length} guides and a page for every menu item; the links below cover what
+            most people come looking for.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-md bg-brand px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-dark"
+              className="inline-flex items-center gap-2 bg-brand px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-dark"
             >
               Back to the homepage
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-md border border-navy px-5 py-3 text-base font-bold text-navy transition-colors hover:bg-navy hover:text-white"
+              className="inline-flex items-center gap-2 border border-navy px-5 py-3 text-base font-bold text-navy transition-colors hover:bg-navy hover:text-white"
             >
               Report a broken link
             </Link>
@@ -56,7 +57,7 @@ export default function NotFound() {
           <section aria-labelledby="popular" className="mt-12">
             <h2
               id="popular"
-              className="text-2xl font-extrabold tracking-tight text-navy-dark"
+              className="text-[1.4rem] font-extrabold uppercase tracking-[0.01em] text-[#111827]"
             >
               The pages people are usually looking for
             </h2>
@@ -65,7 +66,7 @@ export default function NotFound() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="block rounded-card border border-line bg-surface p-4 transition-colors hover:border-navy"
+                    className="block border border-[#E5E7EB] bg-white p-4 transition-colors hover:border-navy"
                   >
                     <span className="block text-base font-extrabold text-ink">
                       {item.label}
@@ -88,7 +89,7 @@ export default function NotFound() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-block rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-navy hover:text-navy"
+                    className="inline-block border border-[#E5E7EB] px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-navy hover:text-navy"
                   >
                     {link.label}
                   </Link>
@@ -97,6 +98,7 @@ export default function NotFound() {
             </ul>
           </nav>
         </div>
+        </MontserratScope>
       </main>
       <Footer />
     </div>

@@ -24,7 +24,7 @@ export default function ArticleToc({ headings }: { headings: PostHeading[] }) {
   }, [headings]);
 
   return (
-    <nav aria-label="In this guide" className="rounded-card border border-line bg-surface p-5">
+    <nav aria-label="In this guide" className="border border-[#E5E7EB] bg-white p-5">
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">In this guide</p>
       <ol className="mt-3 space-y-0.5 border-l border-line">
         {headings.map((h) => (

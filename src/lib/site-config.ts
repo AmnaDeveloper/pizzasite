@@ -147,7 +147,7 @@ export const NAV_LINKS = [
   { href: '/delivery-near-me', label: 'Delivery Near Me' },
   { href: '/rewards', label: 'Rewards' },
   { href: '/hours', label: 'Hours' },
-  { href: '/posts', label: 'Guides' },
+  { href: '/posts', label: 'All Posts' },
 ] as const;
 
 export const FOOTER_LINKS = {

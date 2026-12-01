@@ -19,7 +19,7 @@ export default function AuthorBio({
     <section
       id={author.slug}
       aria-label={`About ${author.name}`}
-      className="scroll-mt-28 rounded-card border border-line bg-surface-alt p-5 sm:p-6"
+      className="scroll-mt-28 border border-[#E5E7EB] bg-[#F9FAFB] p-5 sm:p-6"
     >
       <div className="flex flex-col gap-5 sm:flex-row">
         <Image
@@ -32,7 +32,7 @@ export default function AuthorBio({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="text-lg font-extrabold text-ink">{author.name}</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-navy-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-navy-dark">
+            <span className="inline-flex items-center gap-1 bg-navy-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-navy-dark">
               <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {author.role}
             </span>

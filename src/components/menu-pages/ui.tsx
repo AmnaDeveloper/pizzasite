@@ -1,6 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
-import { Montserrat } from 'next/font/google';
+import { montserrat } from '@/lib/fonts';
 import { ArrowRight, CircleHelp, Clock, type LucideIcon } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
@@ -17,12 +17,6 @@ import verified from '../../../data/verified-prices-2026-10-25.json';
  * the same type, colors and band rhythm while laying out its own content.
  */
 
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-  variable: '--font-montserrat',
-});
 
 /* Headings use --font-heading site-wide; point it at Montserrat on these pages. */
 const FONT_SCOPE = { '--font-heading': 'var(--font-montserrat), Arial, sans-serif' } as React.CSSProperties;
@@ -186,7 +180,7 @@ export function SectionHead({
 }) {
   if (align === 'left') {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <span className="block h-1 w-12 bg-brand" aria-hidden="true" />
         <h2 id={id} className={`mt-4 text-[1.6rem] font-extrabold leading-tight tracking-tight ${INK} sm:text-[2rem]`}>
           {title}

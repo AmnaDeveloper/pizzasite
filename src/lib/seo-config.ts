@@ -43,7 +43,7 @@ export function generatePageSEO(input: PageSEOInput): Metadata {
     description,
     path,
     image = '/images/og-default.png',
-    imageAlt = `${SITE_NAME} — ${SITE_DESCRIPTION.slice(0, 90)}`,
+    imageAlt = `${SITE_NAME}: ${SITE_DESCRIPTION.slice(0, 90)}`,
     keywords,
     type = 'website',
     publishedTime,

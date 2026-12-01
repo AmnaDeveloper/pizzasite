@@ -55,7 +55,7 @@ export default function SizeValueChart({ item }: { item: MenuItem }) {
   const best = Math.min(...rows.map((r) => r.centsPerSqIn));
 
   return (
-    <div className="table-scroll self-start overflow-hidden rounded-card border border-line bg-surface">
+    <div className="table-scroll self-start overflow-hidden border border-line bg-surface">
       <table className="w-full text-[15px]">
         <caption className="sr-only">
           Price per square inch for a {item.title.toLowerCase()} by size
@@ -88,9 +88,9 @@ export default function SizeValueChart({ item }: { item: MenuItem }) {
                 </td>
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-3">
-                    <span className="hidden h-2.5 flex-1 overflow-hidden rounded-full bg-navy-soft sm:block">
+                    <span className="hidden h-2.5 flex-1 overflow-hidden bg-navy-soft sm:block">
                       <span
-                        className={`block h-full rounded-full ${isBest ? 'bg-brand' : 'bg-navy'}`}
+                        className={`block h-full ${isBest ? 'bg-brand' : 'bg-navy'}`}
                         style={{ width: `${(r.centsPerSqIn / max) * 100}%` }}
                       />
                     </span>

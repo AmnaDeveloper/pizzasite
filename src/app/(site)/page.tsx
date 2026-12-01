@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, Calculator, Car, HandCoins, Layers, Maximize2, MessageSquareWarning, ReceiptText, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, Calculator, Car, Clock3, ExternalLink, Gift, HandCoins, Layers, Maximize2, MessageSquareWarning, ReceiptText, ShieldCheck, Star, Tag, Truck, Utensils } from 'lucide-react';
 import HeroSection from '@/components/HeroSection';
 import MenuGuideSection from '@/components/MenuGuideSection';
 import SectionHeading from '@/components/SectionHeading';
@@ -10,7 +10,7 @@ import LastUpdated from '@/components/LastUpdated';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import { MontserratScope } from '@/components/menu-pages/ui';
-import { REWARD_PER_ORDER } from '@/components/menu-pages/extras';
+import { REWARD_PER_ORDER, REWARD_VALUE_EST } from '@/components/menu-pages/extras';
 import SizeValueChart, { sizeValueRows } from '@/components/SizeValueChart';
 import { generatePageSEO } from '@/lib/seo-config';
 import { faqSchema, priceListSchema } from '@/lib/seo/schema';
@@ -32,9 +32,11 @@ import {
 import type { MenuCategory } from '@/data/types';
 import { authors } from '@/data/authors';
 import { coupons } from '@/data/coupons';
-import { BRAND, CURRENCY_SYMBOL, SITE_NAME } from '@/lib/site-config';
+import { BRAND, CURRENCY_SYMBOL } from '@/lib/site-config';
 import { monthYearOf } from '@/lib/utils/date';
 import { PAGE_DATES } from '@/lib/page-dates';
+import { N as HOURS_N, STATE_COUNT as HOURS_STATES, clock, dayStats } from '@/lib/store-hours';
+import verifiedPrices from '../../../data/verified-prices-2026-10-25.json';
 import { priceSourceSentence, PRICE_ADJ, checkedDate } from '@/lib/price-source';
 
 /** Day this page's content last really changed — update it with the content. */
@@ -113,6 +115,91 @@ const THIN_LARGE = THIN?.sizes.find((x) => x.name === 'Large');
 const HAND_MEDIUM = HAND?.sizes.find((x) => x.name === 'Medium');
 const PAN_MEDIUM = PAN?.sizes.find((x) => x.name === 'Medium');
 
+/*
+ * Headline findings from the research pages, worked out from the same data
+ * those pages use, so the homepage never quotes a figure they do not.
+ */
+const LARGE_CHEESE = VALUE_ITEM?.sizes.find((x) => x.name === 'Large');
+const LARGE_P = LARGE_CHEESE?.price ?? 13.99;
+const CARRYOUT = 7.99;
+const DELIVERY_EXTRA = LARGE_P + 5.99 + 3 - CARRYOUT; // mid fee $5.99, $3 tip; see /delivery-near-me
+const MORE_PIZZA_PCT = Math.round((LARGE_P / CARRYOUT - 1) * 100); // same 14-inch pizza, deal vs menu
+const BITES = getMenuItem('bread-bites')?.sizes.find((x) => x.name === 'Parmesan');
+const BEST_POINT_CENTS = BITES ? Math.round((BITES.price / 20) * 100) : 30;
+const CHECKED_COUNT = verifiedPrices.items.length;
+const SAT = dayStats('saturday');
+const MON = dayStats('monday');
+const WINGS = getMenuItem('chicken-wings')?.sizes[0];
+const FOOD_X = WINGS ? Math.round((2320 / LARGE_P) / (500 / WINGS.price)) : 4; // cart calories: 290 x 8 slices, 250 per 4 wings
+
+const RESEARCH = [
+  {
+    icon: Clock3,
+    value: clock(SAT.close),
+    title: 'Typical Saturday close',
+    body: `From the posted hours of ${HOURS_N} stores in ${HOURS_STATES} states. Weeknights close at ${clock(MON.close)}.`,
+    href: '/hours',
+    link: 'Store hours, day by day',
+  },
+  {
+    icon: Truck,
+    value: `+${money(DELIVERY_EXTRA)}`,
+    title: 'To have one large pizza delivered',
+    body: 'Menu price instead of the $7.99 carryout deal, plus a mid-range fee and a $3 tip.',
+    href: '/delivery-near-me',
+    link: 'What delivery really costs',
+  },
+  {
+    icon: Tag,
+    value: `${MORE_PIZZA_PCT}%`,
+    title: 'More pizza per dollar on carryout',
+    body: `The same 14-inch large for $7.99 on the carryout deal, against ${money(LARGE_P)} on the menu.`,
+    href: '/coupons',
+    link: 'Every deal, worked out',
+  },
+  {
+    icon: Gift,
+    value: `${BEST_POINT_CENTS}¢`,
+    title: 'Best value per Rewards point',
+    body: `16 Bread Bites for 20 points. The free medium pizza works out at about ${Math.round((REWARD_VALUE_EST / 60) * 100)}¢ a point by our estimate.`,
+    href: '/rewards',
+    link: 'Every reward, priced',
+  },
+  {
+    icon: ReceiptText,
+    value: String(CHECKED_COUNT),
+    title: 'Prices copied from a real cart',
+    body: `One Columbus, Ohio store on ${checkedDate}, with the calories the cart lists.`,
+    href: '/menus-prices',
+    link: 'All the checked prices',
+  },
+  {
+    icon: Utensils,
+    value: `${FOOD_X}x`,
+    title: 'More food per dollar: pizza vs wings',
+    body: 'By the calories in the cart, a large cheese pizza is about four times the food per dollar of 8 wings.',
+    href: '/menus-prices#food',
+    link: 'Most food for your money',
+  },
+];
+
+/** Outside sources the site relies on, linked so readers can check them. */
+const EXTERNAL_SOURCES = [
+  { href: 'https://www.dominos.com', label: 'Domino’s official site', note: 'Where every order and live price is.' },
+  {
+    href: 'https://cache.dominos.com/olo/6_164_0/assets/build/market/US/_en/pdf/DominosNutritionGuide.pdf',
+    label: 'Domino’s Nutrition Guide (PDF)',
+    note: 'Calories by crust, size and topping.',
+  },
+  { href: 'https://pizza.dominos.com/', label: 'Domino’s store pages', note: 'Posted hours we sampled.' },
+  { href: 'https://media.dominos.com/', label: 'Domino’s newsroom', note: 'Launch dates and official announcements.' },
+  {
+    href: 'https://www.fool.com/earnings/call-transcripts/2026/02/23/dominos-dpz-q4-2025-earnings-call-transcript/',
+    label: 'Q4 2025 earnings call',
+    note: 'Store count and the delivery and carryout split.',
+  },
+];
+
 /**
  * FAQ set is written against the questions people actually type, not against
  * what is convenient to answer. Each one is also emitted as FAQPage structured
@@ -122,12 +209,12 @@ const HOME_FAQS = [
   {
     question: `How much is a large pizza at ${BRAND.name}?`,
     answer:
-      'A large (14-inch) hand-tossed cheese pizza was $13.99, and every large specialty pizza $19.99, at the Columbus, Ohio store we checked on 25 October 2026, before tax. A flat-rate carryout deal, where a store runs one, can bring a large 1-topping pizza down to about $7.99, which is why the offer you order under matters more than the item you choose. Franchise stores set their own prices, so confirm the total at checkout.',
+      'A large (14-inch) hand-tossed cheese pizza was $13.99, and every large specialty pizza $19.99, at the Columbus, Ohio store we checked on October 25, 2026, before tax. A flat-rate carryout deal, where a store runs one, can bring a large 1-topping pizza down to about $7.99, which is why the offer you order under matters more than the item you choose. Franchise stores set their own prices, so confirm the total at checkout.',
   },
   {
     question: `What is the cheapest way to order ${BRAND.name}?`,
     answer:
-      'Collect it yourself. Carryout removes the delivery fee and the tip, and it unlocks flat-rate offers that do not exist in delivery mode. Together that is roughly thirteen to eighteen dollars on a large 1-topping pizza. The next biggest saving is ordering from a bundle rather than the standard menu, then dropping the drinks, which cost up to double what a supermarket charges.',
+      'Collect it yourself. Carryout removes the delivery fee and the tip, and it unlocks flat-rate offers that do not exist in delivery mode. Together that is about $13 to $19 on a large 1-topping pizza, depending on your store’s fee and your tip. The next biggest saving is ordering from a bundle rather than the standard menu, then dropping the drinks, which cost up to double what a supermarket charges.',
   },
   {
     question: `Which ${BRAND.name} pizza size is the best value?`,
@@ -156,7 +243,7 @@ const HOME_FAQS = [
   {
     question: 'Is carryout actually cheaper than delivery?',
     answer:
-      'Yes, and by more than most people expect. The gap is three separate charges pointing the same way: the delivery fee, the tip, and the carryout-only deal price you give up by choosing delivery. On a large 1-topping pizza that adds up to roughly thirteen to eighteen dollars. The saving shrinks in percentage terms on a large multi-item order.',
+      `Yes, and by more than most people expect. The gap is three separate charges pointing the same way: the delivery fee, the tip, and the carryout-only deal price you give up by choosing delivery. On a large 1-topping pizza that adds up to about $13 to $19, and about ${money(DELIVERY_EXTRA)} with a $5.99 fee and a $3 tip. The saving shrinks in percentage terms on a large multi-item order.`,
   },
   {
     question: `Do ${BRAND.name} coupon codes still work?`,
@@ -164,12 +251,16 @@ const HOME_FAQS = [
       'Most everyday discounts now appear as deal tiles on the store deals page rather than as typed codes. Codes still exist for targeted and email promotions, but codes listed on coupon sites are often expired or tied to another store. The reliable place to look is your own store deals page after entering your address, because franchisees opt into promotions individually.',
   },
   {
+    question: `What time does ${BRAND.name} close?`,
+    answer: `Most stores close at ${clock(MON.close)} from Sunday to Thursday and at ${clock(SAT.close)} on Friday and Saturday, based on the posted hours of ${HOURS_N} stores we read across ${HOURS_STATES} states. ${SAT.pastMidnight}% stay open past midnight on Saturday. Each store sets its own hours, so check yours before a late order.`,
+  },
+  {
     question: 'How many people does a large pizza feed?',
     answer:
       'Two to three adults as a meal, or four when there are sides on the table. A large is cut into eight slices, and the planning number that holds up is three slices per adult when pizza is the whole meal and two when it is not.',
   },
   {
-    question: `Is ${SITE_NAME} the official ${BRAND.name} website?`,
+    question: `Is this the official ${BRAND.name} website?`,
     answer: `No. We are an independent guide with no affiliation to ${BRAND.name}. We do not take orders, we cannot access your account, and we are not able to resolve problems with an order. For anything transactional you need the official site or app.`,
   },
   {
@@ -180,7 +271,7 @@ const HOME_FAQS = [
   {
     question: 'How often is the site updated?',
     answer:
-      'Every page shows the date its content last changed. Checked prices come from one check of a Columbus, Ohio store’s official online menu on 25 October 2026, and the date shown with them tells you how old they are. Deal structures change less often than the promotions built on top of them, which is why our guides explain the structures rather than chasing individual offers.',
+      'Every page shows the date its content last changed. Checked prices come from one check of a Columbus, Ohio store’s official online menu on October 25, 2026, and the date shown with them tells you how old they are. Deal structures change less often than the promotions built on top of them, which is why our guides explain the structures rather than chasing individual offers.',
   },
   {
     question: 'Do you make money from this site?',
@@ -257,6 +348,7 @@ const JUMP_LINKS = [
   { href: '#menu-guide', label: 'Menu guide' },
   { href: '#pay-less', label: 'How to pay less' },
   { href: '#deals', label: 'Deal types' },
+  { href: '#research', label: 'Our research' },
   { href: '#guides', label: 'Guides' },
   { href: '#faq-title', label: 'FAQ' },
 ];
@@ -267,7 +359,7 @@ const JUMP_LINKS = [
  * has to leave room for it — roughly 45 characters is the ceiling.
  */
 export const metadata: Metadata = generatePageSEO({
-  title: `${BRAND.name} Menu Prices & Coupons (${monthYearOf(PAGE_UPDATED)})`,
+  title: `${BRAND.name} Menu Prices & Coupons (${PAGE_UPDATED.slice(0, 4)})`,
   description:
     `${BRAND.name} menu prices for every pizza size, sides, wings and drinks, plus ` +
     'which deals and sizes actually save you money. Independent guide.',
@@ -307,7 +399,7 @@ export const metadata: Metadata = generatePageSEO({
 const WHITE_BAND = 'border-t border-[#E5E7EB] bg-white';
 const GRAY_BAND = 'border-t border-[#E5E7EB] bg-[#F9FAFB]';
 const H3 = 'text-balance text-center font-heading text-[1.25rem] font-extrabold uppercase tracking-[0.02em] text-[#111827] sm:text-[1.45rem]';
-const INNER = 'mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20';
+const INNER = 'mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24';
 
 export default function HomePage() {
   const popularItems = getPopularMenuItems(4);
@@ -371,7 +463,7 @@ export default function HomePage() {
 
       {/* 2 ── Jump links ─────────────────────────────────────────────────── */}
       <nav aria-label="On this page" className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:justify-center">
+        <div className="relative mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:justify-center">
           <span className="shrink-0 pr-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
             On this page
           </span>
@@ -418,7 +510,7 @@ export default function HomePage() {
                   <span className="font-bold tabular-nums text-brand">
                     {f.range!.low === f.range!.high
                       ? money(f.range!.low)
-                      : `${money(f.range!.low)} – ${money(f.range!.high)}`}
+                      : `${money(f.range!.low)} to ${money(f.range!.high)}`}
                   </span>
                 </li>
               ))}
@@ -690,20 +782,59 @@ export default function HomePage() {
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {dealTypes.map((coupon) => (
               <li key={coupon.id}>
-                <article className="flex h-full flex-col border border-[#E5E7EB] bg-white p-6 text-center transition-colors hover:border-navy">
+                <Link href={`/coupons#${coupon.id}`} className="group flex h-full flex-col border border-[#E5E7EB] bg-white p-6 text-center transition-colors hover:border-navy">
                   <p className="self-center bg-navy-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy-dark">
                     {coupon.type}
                   </p>
                   <p className="mt-4 font-heading text-[1.7rem] font-extrabold leading-none text-brand">
                     {coupon.discount}
                   </p>
-                  <h3 className="mt-3 line-clamp-2 min-h-[2.75em] font-heading text-[15px] font-extrabold uppercase leading-snug text-[#111827]">
-                    {coupon.title}
+                  <h3 className="mt-3 font-heading text-[15px] font-extrabold uppercase leading-snug text-[#111827] group-hover:text-navy">
+                    {coupon.title.split(':')[0]}
                   </h3>
-                  <p className="mt-2 line-clamp-3 flex-1 text-[14px] leading-relaxed text-ink-muted">
-                    {coupon.desc}
-                  </p>
-                </article>
+                  <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-muted">{coupon.bestFor}</p>
+                  <span className="mt-4 inline-flex items-center justify-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-navy-dark group-hover:text-brand">
+                    What it saves
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 7b ── Research highlights ──────────────────────────────────────── */}
+      <section aria-labelledby="research" className={WHITE_BAND}>
+        <div className={INNER}>
+          <SectionHeading
+            id="research"
+            eyebrow="Our research"
+            title="What we found when we checked"
+            intro="Six numbers from our own research pages. Each comes from data we collected or worked out ourselves, and each links to the page that shows how."
+          />
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {RESEARCH.map((r) => (
+              <li key={r.title}>
+                <Link
+                  href={r.href}
+                  className="group flex h-full flex-col border border-[#E5E7EB] bg-[#F9FAFB] p-6 transition-colors hover:border-navy"
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center border border-navy/25 bg-navy-soft text-navy">
+                      <r.icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="font-heading text-[2rem] font-extrabold leading-none text-brand">{r.value}</span>
+                  </span>
+                  <span className="mt-4 font-heading text-[15px] font-extrabold uppercase leading-snug text-[#111827]">
+                    {r.title}
+                  </span>
+                  <span className="mt-2 flex-1 text-[14.5px] leading-relaxed text-[#4B5563]">{r.body}</span>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-navy-dark group-hover:text-brand">
+                    {r.link}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -713,7 +844,7 @@ export default function HomePage() {
       <AdSlot slotId="home-mid" className="bg-[#F9FAFB] py-4" />
 
       {/* 8 ── Guides ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="guides" className={WHITE_BAND}>
+      <section aria-labelledby="guides" className={GRAY_BAND}>
         <div className={INNER}>
           <SectionHeading
             id="guides"
@@ -726,14 +857,14 @@ export default function HomePage() {
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {guides.map((post) => (
-              <PostCard key={post.slug} post={post} />
+              <PostCard key={post.slug} post={post} flat />
             ))}
           </div>
         </div>
       </section>
 
       {/* 9 ── Method & people ────────────────────────────────────────────── */}
-      <section aria-labelledby="method" className={GRAY_BAND}>
+      <section aria-labelledby="method" className={WHITE_BAND}>
         <div className={INNER}>
           <SectionHeading
             id="method"
@@ -791,7 +922,7 @@ export default function HomePage() {
             ].map((rule) => (
               <li
                 key={rule.title}
-                className="flex flex-col items-center border border-[#E5E7EB] bg-white px-6 py-7 text-center"
+                className="flex flex-col items-center border border-[#E5E7EB] bg-[#F9FAFB] px-6 py-7 text-center"
               >
                 <span className="flex h-12 w-12 items-center justify-center border border-navy/25 bg-navy-soft text-navy">
                   <rule.icon className="h-6 w-6" aria-hidden="true" />
@@ -810,7 +941,7 @@ export default function HomePage() {
               <li key={a.slug}>
                 <Link
                   href={`/team#${a.slug}`}
-                  className="group flex h-full flex-col items-center border border-[#E5E7EB] bg-white px-6 py-7 text-center transition-colors hover:border-navy"
+                  className="group flex h-full flex-col items-center border border-[#E5E7EB] bg-[#F9FAFB] px-6 py-7 text-center transition-colors hover:border-navy"
                 >
                   <Image
                     src={a.avatar}
@@ -832,11 +963,34 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+
+          <h3 className={`mt-14 ${H3}`}>Sources we rely on</h3>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-[#4B5563]">
+            Outside sources behind the figures on this site. Each research page lists the exact source of every number.
+          </p>
+          <ul className="mx-auto mt-7 grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {EXTERNAL_SOURCES.map((src) => (
+              <li key={src.href}>
+                <a
+                  href={src.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="group flex h-full items-start gap-3 border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3.5 transition-colors hover:border-navy"
+                >
+                  <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-navy" aria-hidden="true" />
+                  <span>
+                    <span className="block text-[14.5px] font-bold text-[#111827] group-hover:text-navy">{src.label}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-[#6B7280]">{src.note}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* 10 ── FAQ ───────────────────────────────────────────────────────── */}
-      <section aria-labelledby="faq-title" className={WHITE_BAND}>
+      <section aria-labelledby="faq-title" className={GRAY_BAND}>
         <div className={INNER}>
           <SectionHeading
             id="faq-title"
@@ -848,14 +1002,14 @@ export default function HomePage() {
           {/* Every answer open, each in its own flat card, as on the menu pages. */}
           <div className="mx-auto mt-10 max-w-3xl space-y-3.5">
             {HOME_FAQS.map((f) => (
-              <div key={f.question} className="border border-[#E5E7EB] bg-[#F9FAFB] p-6">
+              <div key={f.question} className="border border-[#E5E7EB] bg-white p-6">
                 <h3 className="text-[18px] font-bold leading-snug text-[#111827]">{f.question}</h3>
                 <p className="mt-2.5 text-[15px] leading-[1.7] text-[#374151]">{f.answer}</p>
               </div>
             ))}
           </div>
 
-          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-between gap-4 border border-[#E5E7EB] bg-[#F9FAFB] px-6 py-5">
+          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-between gap-4 border border-[#E5E7EB] bg-white px-6 py-5">
             <div>
               <h3 className="font-heading text-[15px] font-extrabold uppercase tracking-[0.03em] text-[#111827]">
                 Something we have not answered?

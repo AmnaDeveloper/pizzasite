@@ -51,6 +51,8 @@ export interface Post {
     note: string;
   };
   faqs: Faq[];
+  /** Page design for this guide, so guides do not all look alike. */
+  layout?: 'split' | 'banner' | 'centered' | 'data' | 'ribbon' | 'stacked';
   /** Sanitised HTML written by our editors. Rendered with dangerouslySetInnerHTML. */
   content: string;
 }

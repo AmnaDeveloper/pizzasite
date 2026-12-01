@@ -40,7 +40,7 @@ export default function ContactForm() {
       }
 
       setStatus('sent');
-      setMessage('Thanks — your message reached us. We reply to most within two days.');
+      setMessage('Thanks, your message reached us. We reply to most within two working days.');
       form.reset();
     } catch {
       setStatus('error');
@@ -49,10 +49,10 @@ export default function ContactForm() {
   }
 
   const inputClass =
-    'mt-1.5 w-full rounded-md border border-line bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-muted/70 focus:border-navy';
+    'mt-1.5 w-full border border-[#D1D5DB] bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-muted/70 focus:border-navy';
 
   return (
-    <form onSubmit={onSubmit} className="rounded-card border border-line bg-surface p-5 sm:p-6">
+    <form onSubmit={onSubmit} className="border border-[#E5E7EB] bg-white p-5 sm:p-6">
       {/* Honeypot: real people never fill this in, bots usually do. */}
       <div aria-hidden="true" className="absolute left-[-9999px]">
         <label htmlFor="company">Company</label>
@@ -128,7 +128,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="mt-5 inline-flex items-center gap-2 rounded-md bg-brand px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-5 inline-flex items-center gap-2 bg-brand px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Send className="h-4 w-4" aria-hidden="true" />
         {status === 'sending' ? 'Sending…' : 'Send message'}
@@ -136,13 +136,13 @@ export default function ContactForm() {
 
       <div aria-live="polite" className="mt-4">
         {status === 'sent' ? (
-          <p className="flex items-start gap-2 rounded-md bg-navy-soft px-3 py-2.5 text-sm font-medium text-navy-dark">
+          <p className="flex items-start gap-2 bg-navy-soft px-3 py-2.5 text-sm font-medium text-navy-dark">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {message}
           </p>
         ) : null}
         {status === 'error' ? (
-          <p className="flex items-start gap-2 rounded-md bg-brand-soft px-3 py-2.5 text-sm font-medium text-brand-dark">
+          <p className="flex items-start gap-2 border-l-4 border-brand bg-[#F9FAFB] px-3 py-2.5 text-sm font-medium text-brand-dark">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {message}
           </p>

@@ -1,17 +1,30 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import FaqAccordion from '@/components/FaqAccordion';
-import LastUpdated from '@/components/LastUpdated';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
+import {
+  BAND,
+  BODY,
+  Byline,
+  EDGE,
+  FaqAccordion,
+  GRAY,
+  INK,
+  LINK,
+  MUTED,
+  MontserratScope,
+  SectionHead,
+  WHITE,
+} from '@/components/menu-pages/ui';
 import { generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
 import { PAGE_DATES } from '@/lib/page-dates';
-import { BRAND, NOT_AFFILIATED_SHORT } from '@/lib/site-config';
+import { BRAND } from '@/lib/site-config';
+import { STORES, N, STATE_COUNT, SAMPLE, clock } from '@/lib/store-hours';
+import { formatLongDate } from '@/lib/utils/date';
 
-/** Day this page's content last really changed — update it with the content. */
+/** Day this page's content last really changed. Update it with the content. */
 const PAGE_UPDATED = PAGE_DATES['/store-locator'];
 
 const CRUMBS = [
@@ -19,264 +32,276 @@ const CRUMBS = [
   { name: 'Store Locator Guide', path: '/store-locator' },
 ];
 
-const LOCATOR_FAQS = [
+/* Counted from our sample of store pages. */
+const BY_STATE = Object.entries(
+  STORES.reduce<Record<string, number>>((acc, s) => {
+    acc[s.state] = (acc[s.state] ?? 0) + 1;
+    return acc;
+  }, {}),
+).sort((a, b) => b[1] - a[1]);
+const TOP_STATES = BY_STATE.slice(0, 12);
+
+/** Cities where the sample holds two or more stores, and whether their weeknight close differs. */
+const SAME_CITY = Object.values(
+  STORES.reduce<Record<string, typeof STORES>>((acc, s) => {
+    const k = `${s.city}, ${s.state}`;
+    (acc[k] ??= []).push(s);
+    return acc;
+  }, {}),
+).filter((g) => g.length > 1);
+const SPLIT = SAME_CITY.filter((g) => new Set(g.map((s) => s.days.tuesday?.[1])).size > 1);
+const EXAMPLE = SPLIT.find((g) => g[0].city === 'Staten Island') ?? SPLIT[0];
+const street = (url: string) =>
+  url
+    .split('/')
+    .pop()!
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Ways to get an order to somewhere that is not a normal front door. */
+const NO_ADDRESS = [
   {
-    question: 'Why does the locator assign me a store that is not the closest one?',
-    answer:
-      'Because delivery zones are drawn around driving routes rather than straight-line distance. Freeways, rivers, canyons and city boundaries all split zones, so the store nearest on a map is frequently not the one that serves your street.',
+    name: 'Hotspots',
+    since: '2018',
+    what: 'Fixed drop-off points chosen by stores, such as a park entrance or a beach parking lot. Marketing Dive put the number at about 150,000 locations.',
+    use: 'Choose a Hotspot instead of an address when you order.',
   },
   {
-    question: 'Can I order from a different store than the one assigned to me?',
-    answer:
-      'For delivery, generally not — the zone determines it. For carryout you can usually choose any store you are willing to drive to, which occasionally matters because deal availability differs store by store.',
+    name: 'Pinpoint Delivery',
+    since: 'June 19, 2023',
+    what: 'Drop a pin on a map in the app, and the driver comes to that spot. It works anywhere inside the store’s delivery area, using Google Maps.',
+    use: 'In the app, choose delivery, then place the pin.',
   },
   {
-    question: 'My new address is not recognized. What now?',
+    name: 'Carside Delivery',
+    since: 'June 29, 2020',
+    what: 'A prepaid carryout order brought to your parked car at the store, at carryout prices.',
+    use: 'Order carryout, choose Carside, tap “I’m here” on arrival.',
+  },
+];
+
+const FAQS = [
+  {
+    question: 'Why is my order coming from a store that is not the closest one?',
     answer:
-      'Zone maps are updated periodically and new streets can lag behind construction. Call the nearest store directly — staff can often serve an address the online checker has not yet picked up.',
+      'Each store has its own delivery area, and your address falls inside that store’s area. The nearest store on a map is not always the one whose area covers you. For carryout you can pick any store.',
   },
   {
-    question: 'Can I get pizza delivered to a hotel or a park?',
+    question: 'Can I order from a different store?',
     answer:
-      'A hotel, yes — give the street address and room number and expect to meet the driver in the lobby. A park or beach has no street address, so a normal delivery usually is not possible; Domino’s offers fixed drop-off points called Hotspots in some areas, or you can use a nearby address and walk over.',
+      'For delivery, the store whose area covers your address handles it. For carryout you can choose any store you are willing to drive to, which matters because offers and hours differ store by store.',
   },
   {
-    question: 'Why is my order coming from a store further away?',
-    answer:
-      'Your address sits inside that store’s delivery zone. Zones are drawn around driving time, so a store that looks further away can be quicker to reach than one just across a freeway or river.',
+    question: `How many ${BRAND.name} stores are there in the US?`,
+    answer: `7,186 at the end of 2025, by the company’s own count, and 6,924 of them (96%) were owned by franchisees. The store directory on pizza.dominos.com listed 7,335 store pages when we read it.`,
   },
   {
-    question: 'Why do two nearby stores show different deals?',
+    question: 'Can I get pizza delivered to a park or a beach?',
     answer:
-      'Franchisees opt into promotions individually because they absorb the margin cost. A nationally advertised offer is live only at participating stores, which is why checking your own store page matters more than searching for a code.',
+      'Often, yes. Use a Hotspot, one of the fixed drop-off points stores have set up, or drop a pin with Pinpoint Delivery in the app, as long as the spot is inside a store’s delivery area.',
+  },
+  {
+    question: 'Why do two stores in the same city close at different times?',
+    answer: `Owners set their own hours. In ${SPLIT.length} of the ${SAME_CITY.length} cities where our sample had two stores, the two closed at different times on a Tuesday.`,
+  },
+  {
+    question: 'My address is not recognized. What now?',
+    answer:
+      'Try the nearest established address with a note, drop a pin with Pinpoint Delivery, or call the nearest store; staff may be able to help even when the website cannot find the street.',
   },
 ];
 
 export const metadata: Metadata = generatePageSEO({
-  title: `How the ${BRAND.name} Store Locator Works`,
-  description:
-    'Why delivery zones follow driving routes, not distance; how your assigned store decides which ' +
-    'deals you see; and what to do when your address is not recognized.',
+  title: `${BRAND.name} Store Locator: Which Store Serves You`,
+  description: `How ${BRAND.name} assigns your store, why two stores in one city keep different hours, and three ways to get delivery without a street address.`,
   path: '/store-locator',
-  keywords: [
-    'pizza store locator',
-    'find pizza store near me',
-    'pizza delivery zone',
-    'which store delivers to me',
-  ],
+  keywords: ['dominos store locator', 'dominos near me', 'dominos pinpoint delivery', 'dominos hotspots', 'which dominos delivers to me'],
 });
 
-const TRICKY_ADDRESSES = [
-  {
-    title: 'Apartments and gated communities',
-    body: 'Put the building, unit number and gate code in the delivery instructions, not just the street address. If the entrance is round the back, say so — a gate or a back entrance is where a delivery most easily goes wrong.',
-  },
-  {
-    title: 'Campuses and dorms',
-    body: 'Many campuses route all deliveries to a single drop-off point. Use the building name, and meet the driver at the main entrance if your dorm needs a key card.',
-  },
-  {
-    title: 'Hotels',
-    body: 'Give the hotel’s street address and your room number, and expect to meet the driver in the lobby — many hotels do not let delivery drivers go up to rooms.',
-  },
-  {
-    title: 'Offices and business parks',
-    body: 'Add the company name and floor, and check reception will accept food after hours. Large orders go far more smoothly when one person is named as the contact.',
-  },
-  {
-    title: 'Parks, beaches and venues',
-    body: 'Places without a street address can’t take a normal delivery. Domino’s offers set drop-off points it calls Hotspots in some areas; otherwise, pick a nearby address you can walk to.',
-  },
-  {
-    title: 'Brand-new streets',
-    body: 'New builds can take months to appear in delivery maps. Enter the nearest established address with a clear note, or call the store directly — staff can often serve what the website can’t find.',
-  },
-];
-
-const STEPS = [
-  {
-    title: 'Enter the full street address, not just a ZIP code',
-    body: 'Zone boundaries frequently run down the middle of a ZIP code. A ZIP code-level search returns a best guess; a full address returns the actual answer, including whether your street is delivery or carryout only.',
-  },
-  {
-    title: 'Set delivery or carryout before you look at anything else',
-    body: 'The two modes surface different offers, and carryout-only pricing does not appear while the site has you in delivery mode. Choosing afterwards re-prices the basket or clears it at some chains.',
-  },
-  {
-    title: 'Check whether more than one store serves you',
-    body: 'Uncommon in dense cities, quite common in suburbs. Where two stores overlap, their deal lists differ, so it is worth thirty seconds to compare before you build a basket.',
-  },
-  {
-    title: 'Read the store page, not the national page',
-    body: 'Hours, deals and item availability are all set at store level. The national menu tells you what typically exists; your store page tells you what you can actually order tonight.',
-  },
-];
-
 export default function StoreLocatorPage() {
+  const max = TOP_STATES[0][1];
   return (
-    <>
-      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(LOCATOR_FAQS)]} />
-
-      <div className="mx-auto max-w-5xl px-4">
-        <Breadcrumbs crumbs={CRUMBS} />
+    <MontserratScope className="-mb-20">
+      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(FAQS)]} />
+      <div className={WHITE}>
+        <div className="mx-auto max-w-5xl px-4">
+          <Breadcrumbs crumbs={CRUMBS} />
+        </div>
       </div>
 
-      <header className="border-b border-line bg-surface-alt">
-        <div className="mx-auto max-w-5xl px-4 py-10">
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
-            How store assignment actually works
-          </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-            The locator is not choosing the nearest store. It is choosing the store whose
-            delivery zone contains your address — and zones follow driving routes, not
-            distance. That one distinction explains most of what confuses people about it.
-          </p>
-          <LastUpdated date={PAGE_UPDATED} className="mt-5" />
+      {/* ── Hero: title left, a tile grid of stores by state right ────────── */}
+      <header className={`${WHITE} border-b border-[#E5E7EB] px-4 pb-14 pt-6`}>
+        <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
+          <div>
+            <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-brand">Store locator guide</p>
+            <h1 className={`mt-3 text-[2.2rem] font-extrabold uppercase leading-[1.05] tracking-[0.01em] ${INK} sm:text-[2.9rem]`}>
+              Your store decides more than you think
+            </h1>
+            <p className={`mt-5 text-[17px] leading-[1.75] ${BODY}`}>
+              {BRAND.name} had 7,186 US stores at the end of 2025, and 96% belonged to franchise owners
+              who set their own hours and choose their own deals. The store assigned to your address
+              decides what you pay and how late you can order. We do not run a store finder; this page
+              explains how to read the official one.
+            </p>
+            <div className="mt-6">
+              <Byline updated={PAGE_UPDATED} />
+            </div>
+          </div>
+          <figure>
+            <figcaption className={`text-[13px] font-bold uppercase tracking-[0.08em] ${INK}`}>
+              Our {N}-store sample, by state
+            </figcaption>
+            <ul className="mt-3 grid grid-cols-3 gap-px bg-[#E5E7EB] sm:grid-cols-4">
+              {TOP_STATES.map(([state, n]) => (
+                <li
+                  key={state}
+                  className="p-3"
+                  style={{ backgroundColor: `color-mix(in srgb, var(--color-navy) ${Math.round(15 + (n / max) * 85)}%, white)` }}
+                >
+                  <span className={`block text-[1.4rem] font-extrabold leading-none tabular-nums ${n / max > 0.4 ? 'text-white' : INK}`}>{n}</span>
+                  <span className={`mt-1 block text-[12px] font-semibold leading-tight ${n / max > 0.4 ? 'text-white/90' : BODY}`}>{state}</span>
+                </li>
+              ))}
+            </ul>
+            <p className={`mt-3 text-[12.5px] ${MUTED}`}>
+              {N} store pages chosen at random from {SAMPLE.pagesInSitemap.toLocaleString('en-US')} on pizza.dominos.com,
+              covering {STATE_COUNT} states. Top 12 shown.
+            </p>
+          </figure>
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 pt-8">
-        <div className="flex gap-3 rounded-card border border-navy/30 bg-navy-soft p-4">
-          <Search className="mt-0.5 h-5 w-5 shrink-0 text-navy-dark" aria-hidden="true" />
-          <p className="text-[15px] leading-relaxed text-navy-dark">
-            <strong>We do not operate a store finder.</strong> {NOT_AFFILIATED_SHORT} To
-            find the store that serves your address, use the official locator on{' '}
-            {BRAND.officialAppNote}. This page explains how to read what it tells you.
-          </p>
-        </div>
-      </div>
-
-      <section aria-labelledby="how-zones-work" className="mx-auto max-w-3xl px-4 py-12">
-        <h2
-          id="how-zones-work"
-          className="text-3xl font-extrabold tracking-tight text-navy-dark"
-        >
-          Why zones look arbitrary
-        </h2>
-        <div className="prose-guide mt-4">
-          <p>
-            A delivery zone is a map of what one store can reach quickly enough for the
-            food to still be worth eating. That makes it a map of driving time, and driving
-            time is shaped by geography rather than by geometry.
-          </p>
-          <p>
-            A river with few bridges, a freeway with few crossings or a canyon between two
-            neighborhoods can put a store that is close on the map a long drive away.
-          </p>
-          <p>
-            The result is zones that look odd on a map and make perfect sense from a
-            driver’s seat. A store two miles away across a freeway may not serve you
-            while one three miles away on your side does.
-          </p>
-          <h3>Why this affects your price, not just your wait</h3>
-          <p>
-            Store assignment decides which offers you see, because franchisees opt into
-            promotions individually. Two stores four miles apart can show different deal
-            lists. If a nationally advertised offer is not on your store page, your store is
-            not running it — and no coupon code will change that.
-          </p>
+      {/* ── Two ways in ─────────────────────────────────────────────────── */}
+      <section aria-labelledby="ways" className={`${GRAY} ${BAND}`}>
+        <SectionHead id="ways" title="Two ways to reach your store’s page" />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-px bg-[#E5E7EB] md:grid-cols-2">
+          <div className={`${WHITE} p-6`}>
+            <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-navy-dark">1. Enter your address</p>
+            <p className={`mt-3 text-[15.5px] leading-[1.7] ${BODY}`}>
+              On dominos.com or in the app, enter the full street address, not a ZIP code. The site picks the
+              store whose delivery area covers it and shows that store’s menu, deals and hours. Choose
+              carryout or delivery first: carryout-only prices do not appear in delivery mode.
+            </p>
+          </div>
+          <div className={`${WHITE} p-6`}>
+            <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-navy-dark">2. Use the store directory</p>
+            <p className={`mt-3 text-[15.5px] leading-[1.7] ${BODY}`}>
+              Every store also has a public page at pizza.dominos.com, arranged by state, then city, then
+              street: for example{' '}
+              <a href={EXAMPLE[0].url} rel="noopener" className={`${LINK} break-all`}>
+                {EXAMPLE[0].url.replace('https://', '')}
+              </a>
+              . It shows the store’s posted hours for every day, which is where our hours figures come from.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section
-        aria-labelledby="steps"
-        className="border-y border-line bg-surface-alt"
-      >
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <h2 id="steps" className="text-3xl font-extrabold tracking-tight text-navy-dark">
-            Getting a useful answer out of the locator
-          </h2>
-          <ol className="mt-6 space-y-4">
-            {STEPS.map((step, i) => (
-              <li
-                key={step.title}
-                className="flex gap-4 rounded-card border border-line bg-surface p-5"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-extrabold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-base font-extrabold text-ink">{step.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">
-                    {step.body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      {/* ── Same city, different store ──────────────────────────────────── */}
+      <section aria-labelledby="same-city" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="same-city"
+          align="left"
+          title="Same city, different store, different night"
+          sub={`In ${SPLIT.length} of the ${SAME_CITY.length} cities where our sample had two or more stores, they closed at different times on a Tuesday.`}
+        />
+        <div className="table-scroll mx-auto mt-8 max-w-5xl">
+          <table className={`w-full min-w-[38rem] ${EDGE} text-left text-[14.5px]`}>
+            <thead className="bg-navy text-[12px] font-bold uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className="px-4 py-3">City</th>
+                <th scope="col" className="px-4 py-3">Store</th>
+                <th scope="col" className="px-4 py-3 text-right">Tuesday close</th>
+                <th scope="col" className="px-4 py-3 text-right">Saturday close</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {SPLIT.flatMap((g) =>
+                g.map((s, i) => (
+                  <tr key={s.url} className={i === 0 ? 'border-t-2 border-[#D1D5DB]' : ''}>
+                    <th scope="row" className={`px-4 py-3 font-semibold ${INK}`}>{i === 0 ? `${s.city}, ${s.state}` : ''}</th>
+                    <td className="px-4 py-3">
+                      <a href={s.url} rel="noopener" className="text-navy-dark hover:text-brand hover:underline">{street(s.url)}</a>
+                    </td>
+                    <td className="px-4 py-3 text-right font-bold tabular-nums">{s.days.tuesday ? clock(s.days.tuesday[1]) : 'Closed'}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{s.days.saturday ? clock(s.days.saturday[1]) : 'Closed'}</td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
         </div>
+        <p className={`mx-auto mt-6 max-w-5xl text-[16px] leading-[1.75] ${BODY}`}>
+          For carryout this is useful: if your usual store has stopped taking orders, another in the same city
+          may still be open for an hour. Owners also pick deals separately, so before a big carryout order it
+          is worth entering a second store’s address and comparing deals pages. Night-by-night patterns across
+          all {N} stores are on our <Link href="/hours" className={LINK}>hours page</Link> and in the{' '}
+          <Link href="/posts/late-night-pizza-hours-guide" className={LINK}>late-night guide</Link>. Read on{' '}
+          {formatLongDate(SAMPLE.checkedOn)}.
+        </p>
       </section>
 
       <AdSlot slotId="locator-mid" className="py-8" />
 
-      <section aria-labelledby="tricky-addresses" className="mx-auto max-w-3xl px-4 py-12">
-        <h2
-          id="tricky-addresses"
-          className="text-3xl font-extrabold tracking-tight text-navy-dark"
-        >
-          Ordering to a tricky address
-        </h2>
-        <p className="mt-3 text-[16px] leading-relaxed text-ink-muted">
-          A delivery can reach the right street and still go wrong at the last step:
-          the gate, the building or the door. These are the addresses that cause the most trouble, and
-          what to type so the order arrives.
-        </p>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {TRICKY_ADDRESSES.map((a) => (
-            <li key={a.title} className="rounded-card border border-line bg-surface p-5">
-              <h3 className="text-base font-extrabold text-ink">{a.title}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">{a.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="carryout-choice" className="border-y border-line bg-surface-alt">
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <h2
-            id="carryout-choice"
-            className="text-3xl font-extrabold tracking-tight text-navy-dark"
-          >
-            Carryout: you can pick the store
-          </h2>
-          <div className="prose-guide mt-4">
-            <p>
-              Delivery is locked to the store whose zone covers your address. Carryout is
-              not — you can collect from any store you are willing to drive to. That opens
-              up a small saving that is easy to miss.
-            </p>
-            <p>
-              Because each franchisee chooses its own promotions, the store near your office
-              and the store near your home may show different deal lists on the same day.
-              Before a large order, enter each address in the app, compare the deals
-              pages, and collect from whichever is running the better offer. It takes two
-              minutes and can be worth several dollars on a family order.
-            </p>
-            <p>
-              The same trick works for hours: if your usual store has stopped taking orders,
-              a store across town that closes later may still accept a carryout.
-            </p>
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/posts/carryout-vs-delivery-which-is-cheaper"
-              className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
-            >
-              Carryout vs delivery, worked out
-            </Link>
-            <Link
-              href="/hours"
-              className="inline-flex items-center gap-2 rounded-md border border-navy px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-navy hover:text-white"
-            >
-              Opening hours & last orders
-            </Link>
-          </div>
+      {/* ── No street address ───────────────────────────────────────────── */}
+      <section aria-labelledby="no-address" className="bg-navy-soft px-4 py-16 sm:py-20">
+        <SectionHead id="no-address" title="No street address? Three options" sub={`${BRAND.name} has added three ways to get an order to places a normal address does not cover.`} />
+        <div className="table-scroll mx-auto mt-10 max-w-5xl">
+          <table className={`w-full min-w-[42rem] ${EDGE} ${WHITE} text-left text-[14.5px]`}>
+            <thead className={`${GRAY} text-[12px] font-bold uppercase tracking-[0.06em] ${MUTED}`}>
+              <tr>
+                <th scope="col" className="px-4 py-3">Option</th>
+                <th scope="col" className="px-4 py-3">Since</th>
+                <th scope="col" className="px-4 py-3">What it is</th>
+                <th scope="col" className="px-4 py-3">How to use it</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {NO_ADDRESS.map((o) => (
+                <tr key={o.name}>
+                  <th scope="row" className={`px-4 py-3 font-bold ${INK}`}>{o.name}</th>
+                  <td className="whitespace-nowrap px-4 py-3">{o.since}</td>
+                  <td className="px-4 py-3">{o.what}</td>
+                  <td className="px-4 py-3">{o.use}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+        <p className={`mx-auto mt-6 max-w-3xl text-center text-[15px] leading-[1.7] ${BODY}`}>
+          Carside keeps the carryout price, which on one large pizza is at least $14.99 less than delivery; the
+          sum is in our <Link href="/posts/carryout-vs-delivery-which-is-cheaper" className={LINK}>carryout guide</Link>.
+        </p>
       </section>
 
-      <div className="mx-auto max-w-3xl px-4 pb-16">
-        <FaqAccordion faqs={LOCATOR_FAQS} heading="Store locator questions" />
-      </div>
-    </>
+      {/* ── Tricky addresses ────────────────────────────────────────────── */}
+      <section aria-labelledby="tricky" className={`${WHITE} ${BAND}`}>
+        <SectionHead id="tricky" title="What to type for a tricky address" />
+        <dl className="mx-auto mt-10 grid max-w-4xl gap-x-10 gap-y-7 sm:grid-cols-2">
+          {[
+            ['Apartment or gated community', 'Building, unit number and gate code in the delivery instructions box, plus which entrance if it is not the obvious one.'],
+            ['Hotel', 'The hotel’s street address and your room number, and plan to meet the driver in the lobby.'],
+            ['Office or business park', 'Company name and floor, and the name of one person to ask for. Check reception is open if it is after hours.'],
+            ['New street', 'If the site cannot find it, use the nearest established address with a note, or drop a pin with Pinpoint Delivery.'],
+          ].map(([t, d]) => (
+            <div key={t} className="border-l-4 border-brand pl-5">
+              <dt className={`text-[16.5px] font-bold ${INK}`}>{t}</dt>
+              <dd className={`mt-1.5 text-[15px] leading-[1.7] ${BODY}`}>{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <FaqAccordion id="faq" title="Store locator questions" faqs={FAQS} tone="gray" />
+      <section className={`${GRAY} px-4 pb-20`}>
+        <p className={`mx-auto max-w-3xl text-[13.5px] leading-relaxed ${MUTED}`}>
+          Sources: store counts from {BRAND.name} fiscal 2025 results; Hotspots and Pinpoint Delivery from{' '}
+          <a href="https://www.marketingdive.com/news/dominos-pizza-pinpoint-delivery-QSR-marketing/653011/" rel="noopener" className="underline">Marketing Dive</a>{' '}
+          and <a href="https://media.dominos.com/stories/dominos-pinpoint-delivery-story/" rel="noopener" className="underline">{BRAND.name} newsroom</a>;
+          Carside from {BRAND.name} newsroom; store hours from our sample of store pages. We do not operate a store
+          finder and are not affiliated with {BRAND.name}.
+        </p>
+      </section>
+    </MontserratScope>
   );
 }

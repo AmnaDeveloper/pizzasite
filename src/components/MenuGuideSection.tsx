@@ -33,7 +33,7 @@ export default function MenuGuideSection({
 
   return (
     <section aria-labelledby={headingId} className={`border-t border-[#E5E7EB] ${tone === 'gray' ? 'bg-[#F9FAFB]' : 'bg-white'}`}>
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading
           id={headingId}
           eyebrow={eyebrow}

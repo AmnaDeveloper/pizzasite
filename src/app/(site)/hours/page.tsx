@@ -1,309 +1,596 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Clock, ArrowRight } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, Phone, Search, Store } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import FaqAccordion from '@/components/FaqAccordion';
-import LastUpdated from '@/components/LastUpdated';
-import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
-import { generatePageSEO } from '@/lib/seo-config';
+import AdSlot from '@/components/AdSlot';
+import {
+  BAND,
+  BODY,
+  CtaBand,
+  EDGE,
+  FaqList,
+  GRAY,
+  HeroLeft,
+  INK,
+  LINK,
+  MUTED,
+  MontserratScope,
+  NotChecked,
+  SectionHead,
+  SourceTable,
+  WHITE,
+} from '@/components/menu-pages/ui';
+import { absoluteUrl, generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
-import { BRAND } from '@/lib/site-config';
+import { authors } from '@/data/authors';
+import { BRAND, SITE_URL } from '@/lib/site-config';
 import { PAGE_DATES } from '@/lib/page-dates';
-import { monthYearOf } from '@/lib/utils/date';
+import { formatLongDate } from '@/lib/utils/date';
+import {
+  BY_DAY,
+  EARLIEST_MON,
+  FRI_EXTRA,
+  FRI_LATER,
+  H24,
+  LATEST_SAT,
+  N,
+  OPEN_AT_MEDIAN,
+  OPEN_EARLIEST,
+  OPEN_MEDIAN,
+  OPEN_SECOND,
+  SAMPLE,
+  SAME_OPEN_ALL_WEEK,
+  STATE_COUNT,
+  SUN_EARLIER,
+  THU_LATER,
+  WEEKLY_HOURS,
+  clock,
+  closeShares,
+  dayStats,
+} from '@/lib/store-hours';
 
-/** Day this page's content last really changed — update it with the content. */
+/** Day this page's content last really changed. Update it with the content. */
 const PAGE_UPDATED = PAGE_DATES['/hours'];
+const CHECKED = formatLongDate(SAMPLE.checkedOn);
 
 const CRUMBS = [
   { name: 'Home', path: '/' },
   { name: 'Opening Hours', path: '/hours' },
 ];
 
-/**
- * The common weekly pattern — general guidance, deliberately not presented as
- * any city's or store's actual hours (franchisees set their own).
- */
-const TYPICAL_WEEK = [
-  { days: 'Sunday – Thursday', opens: 'About 10:30am', closes: 'About midnight' },
-  { days: 'Friday – Saturday', opens: 'About 10:30am', closes: 'About 1:00am' },
+const MON = dayStats('monday');
+const FRI = dayStats('friday');
+const SAT = dayStats('saturday');
+const SUN = dayStats('sunday');
+
+/** States that appear on both the latest-Saturday and earliest-Monday lists. */
+const BOTH_ENDS = [...new Set(LATEST_SAT.map((s) => s.state))].filter((st) => EARLIEST_MON.some((e) => e.state === st));
+
+const SHARE_DAYS = [
+  { day: 'monday' as const, label: 'Monday' },
+  { day: 'friday' as const, label: 'Friday' },
+  { day: 'saturday' as const, label: 'Saturday' },
+  { day: 'sunday' as const, label: 'Sunday' },
+];
+
+/** A suggested latest order time for each common closing time (our rule, not a Domino's policy). */
+const CUTOFFS = [
+  { close: 1320, carry: 1290, deliver: 1275 },
+  { close: 1380, carry: 1350, deliver: 1335 },
+  { close: 1440, carry: 1410, deliver: 1395 },
+  { close: 1500, carry: 1470, deliver: 1455 },
+  { close: 1560, carry: 1530, deliver: 1515 },
+];
+
+/* ── Holidays and big nights, 2026 to 2027 ──────────────────────────────── */
+const HOLIDAYS = [
+  {
+    date: 'Thu, Dec 24, 2026',
+    name: 'Christmas Eve',
+    status: 'Usually open, may close early',
+    body: 'Also a Thursday. Expect normal opening and an early close at some stores. Order before dinner.',
+  },
+  {
+    date: 'Fri, Dec 25, 2026',
+    name: 'Christmas Day',
+    status: 'Assume closed until your store confirms',
+    body: `${BRAND.name} has told reporters stores are not required to open on Christmas Day. Each owner decides.`,
+  },
+  {
+    date: 'Thu, Dec 31, 2026',
+    name: 'New Year’s Eve',
+    status: 'Usually open, very busy',
+    body: 'A Thursday this year, and almost every store we checked keeps weeknight hours on Thursday, typically closing at midnight. Order well before the countdown.',
+  },
+  {
+    date: 'Fri, Jan 1, 2027',
+    name: 'New Year’s Day',
+    status: 'Usually open',
+    body: 'Some stores open late after New Year’s Eve. Check before you plan lunch around it.',
+  },
+  {
+    date: 'Early February 2027',
+    name: 'Super Bowl Sunday',
+    status: 'Open, one of the five busiest delivery days',
+    body: `${BRAND.name} says it sells about 2.4 million pizzas on game day, around 40% more than a normal Sunday.`,
+  },
+  {
+    date: 'Thu, Nov 26, 2026 (past)',
+    name: 'Thanksgiving',
+    status: 'Some stores open',
+    body: `A ${BRAND.name} spokesman has said the stores that open on Thanksgiving are the ones that want to. Check next year too.`,
+  },
 ];
 
 const CHECK_STEPS = [
   {
-    title: 'Open your store page, not the chain homepage',
-    body: `Enter your address on ${BRAND.officialAppNote}. The store that comes back is the one that will make your order, and its page shows that store’s hours — including any holiday changes it has entered.`,
+    icon: Search,
+    title: 'Use your store page, not a search listing',
+    body: `Find your store page through ${BRAND.officialAppNote}. Map listings are often not updated for holidays or bad weather.`,
   },
   {
-    title: 'Check delivery and carryout separately',
-    body: 'Some stores list one set of hours for the building and stop delivery earlier. If delivery is grayed out but the store is “open”, switch to carryout.',
+    icon: Store,
+    title: 'Enter your full address',
+    body: 'For delivery, the store matched to your address is the one whose hours count, and it may not be the nearest.',
   },
   {
-    title: 'Treat search-engine listings as a guide only',
-    body: 'Map and search listings are convenient but are often not updated for one-off changes such as holidays, staff shortages or bad weather.',
+    icon: Clock,
+    title: 'Check delivery and carryout',
+    body: 'If delivery is greyed out while the store still shows as open, switch to carryout. The kitchen may still be taking pick-up orders.',
   },
   {
-    title: 'Call when it really matters',
-    body: 'For a large order, a late order on a holiday or a party booking, a two-minute phone call to the store is the only answer that is guaranteed to be current.',
+    icon: Phone,
+    title: 'Call for anything that matters',
+    body: 'For a party order, a holiday or a very late order, a two-minute call is the only answer that is sure to be current.',
   },
 ];
 
-const HOURS_FAQS = [
-  {
-    question: 'What time do pizza stores stop taking delivery orders?',
-    answer:
-      'It varies by store. Some stop taking delivery orders a little before the posted closing time, because the order still has to be made, baked and driven out before the store shuts. We have not surveyed stores for an exact cut-off, so check your store page or call if you are ordering close to closing time.',
-  },
-  {
-    question: 'Are weekend hours different?',
-    answer:
-      'Usually later by about an hour on Friday and Saturday, with Sunday often the earliest close of the week. Hours are set store by store, so two stores in the same city can differ by more than an hour.',
-  },
-  {
-    question: 'Is the food different late at night?',
-    answer:
-      'The recipe is the same. The practical risk near closing time is that the store stops taking orders, or delivery stops, a little before the posted close — so ordering well before closing time is the safer bet.',
-  },
+const FAQS = [
   {
     question: `What time does ${BRAND.name} open?`,
-    answer:
-      'Opening times are set by each store, so they vary. A late-morning opening is common, but check your store page for the exact time.',
+    answer: `Most stores open at ${clock(OPEN_MEDIAN)} or ${clock(OPEN_SECOND.time)}. In our sample of ${N} stores, ${OPEN_AT_MEDIAN}% opened at ${clock(OPEN_MEDIAN)}, ${OPEN_SECOND.pct}% at ${clock(OPEN_SECOND.time)}, and the earliest at ${clock(OPEN_EARLIEST)}. ${SAME_OPEN_ALL_WEEK}% of stores open at the same time every day of the week.`,
   },
   {
     question: `What time does ${BRAND.name} close?`,
-    answer:
-      'Commonly around midnight from Sunday to Thursday and around 1am on Friday and Saturday, with campus and city-center stores often later. Some stores stop delivery a little before the posted close, so check your store page.',
+    answer: `On a Monday the typical store closes at ${clock(MON.close)}. On Friday and Saturday it is ${clock(SAT.close)}, and ${SAT.pastMidnight}% of stores stay open past midnight on Saturday. These are posted hours from ${N} store pages we read on ${CHECKED}.`,
+  },
+  {
+    question: `Is ${BRAND.name} open late on weekends?`,
+    answer: `Yes, at most stores. ${FRI_LATER}% of the stores we checked close later on Friday than on Monday, typically by ${FRI_EXTRA} minutes. The latest Saturday close in our sample was ${clock(SAT.latest)}.`,
   },
   {
     question: `Is ${BRAND.name} open 24 hours?`,
-    answer:
-      'Very rarely. A small number of stores in big cities and near campuses run into the early hours, but almost all close at some point overnight. If you need very late food, check which nearby store closes latest and switch to carryout as the cut-off approaches.',
+    answer: H24
+      ? `Rarely. ${H24} of the ${N} stores we checked listed 24-hour opening on at least one day.`
+      : `We found none. Not one of the ${N} store pages we checked listed 24-hour opening, and the latest close was ${clock(SAT.latest)} on a Saturday.`,
   },
   {
-    question: 'Do holidays change opening hours?',
-    answer:
-      'Yes, and unpredictably, because each franchisee decides. Major holidays commonly mean reduced hours or a full closure at some stores in a city while others nearby stay open. Check your specific store rather than assuming.',
+    question: `Does ${BRAND.name} close earlier on Sunday?`,
+    answer: `Often. ${SUN_EARLIER}% of the stores we checked close earlier on Sunday than on Saturday. The typical Sunday close was ${clock(SUN.close)}.`,
+  },
+  {
+    question: 'When should I order before closing time?',
+    answer: 'We suggest ordering delivery at least 45 minutes before the posted close and carryout at least 30 minutes before. The order still has to be made, baked and driven out. Store pages show one set of hours, so a store can stop delivery before it shuts.',
+  },
+  {
+    question: `Is ${BRAND.name} open on Christmas Day?`,
+    answer: `Some stores are, many are not. ${BRAND.name} has said stores are not required to open on Christmas Day, so each owner decides. Plan on your store being closed until its page or a phone call says otherwise.`,
+  },
+  {
+    question: `Are ${BRAND.name} hours the same everywhere?`,
+    answer: `No. Most stores are franchises that set their own hours. In our sample, Monday closing times ran from ${clock(MON.earliest)} to ${clock(MON.latest)}, so two stores in one city can be hours apart.`,
+  },
+  {
+    question: 'Why does Google show different hours from the store page?',
+    answer: 'Search listings are updated separately and often miss one-off changes such as holidays, staff shortages or weather. When the two disagree, trust the store page or call.',
   },
 ];
 
 export const metadata: Metadata = generatePageSEO({
-  title: `${BRAND.name} Hours & Last Order Times (${monthYearOf(PAGE_UPDATED)})`,
-  description:
-    'Closing time is not always last-order time. Typical weekday and weekend hours, holiday ' +
-    'hours and how to check your own store before a late order.',
+  title: `${BRAND.name} Hours: What Time It Opens and Closes`,
+  description: `We read the posted hours of ${N} ${BRAND.name} stores. Most open at ${clock(OPEN_MEDIAN)} and close at ${clock(MON.close)}, or ${clock(SAT.close)} on weekends. Holiday hours too.`,
   path: '/hours',
+  image: '/images/posts/late-night-pizza-hours-guide.jpg',
+  imageAlt: 'A woman eating pizza from an open box at her kitchen table late at night',
   keywords: [
     'dominos hours',
-    'pizza delivery hours',
-    'what time does pizza close',
-    'late night pizza hours',
+    'what time does dominos close',
+    'what time does dominos open',
+    'dominos hours today',
+    'is dominos open 24 hours',
+    'dominos christmas hours',
+    'dominos sunday hours',
   ],
 });
 
-export default function HoursPage() {
-  return (
-    <>
-      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(HOURS_FAQS)]} />
+const TH = 'px-4 py-3 font-bold';
+const THR = 'px-3 py-3 text-right font-bold';
 
-      <div className="mx-auto max-w-5xl px-4">
-        <Breadcrumbs crumbs={CRUMBS} />
+export default function HoursPage() {
+  const url = absoluteUrl('/hours');
+  const pageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: `${BRAND.name} hours: when stores open and close`,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    dateModified: PAGE_UPDATED,
+    inLanguage: 'en-US',
+    author: authors.map((a) => ({ '@type': 'Person', name: a.name, jobTitle: a.role, url: absoluteUrl(`/team#${a.slug}`) })),
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  };
+
+  return (
+    <MontserratScope className="-mb-20">
+      <JsonLd data={[pageSchema, breadcrumbSchema(CRUMBS), faqSchema(FAQS)]} />
+      <div className={GRAY}>
+        <div className="mx-auto max-w-5xl px-4">
+          <Breadcrumbs crumbs={CRUMBS} />
+        </div>
       </div>
 
-      <header className="border-b border-line bg-surface-alt">
-        <div className="mx-auto max-w-5xl px-4 py-10">
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
-            Opening hours, and the last-order time nobody advertises
-          </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-            Each store’s owner sets its hours, so there is no single {BRAND.name} timetable.
-            This page gives the usual weekly pattern, a table of last-order times for every
-            common closing time, the holidays that break the pattern, and how to see your
-            own store’s real hours.
-          </p>
-          <LastUpdated date={PAGE_UPDATED} className="mt-5" />
-        </div>
-      </header>
-
-      <section aria-labelledby="last-order" className="mx-auto max-w-3xl px-4 py-12">
-        <h2
-          id="last-order"
-          className="text-3xl font-extrabold tracking-tight text-navy-dark"
-        >
-          Closing time is not last-order time
-        </h2>
-        <div className="prose-guide mt-4">
-          <p>
-            The time on the door is when the store shuts, which is not always the last moment
-            it takes orders. An order still has to be made, baked and — for delivery — driven
-            out before close, so some stores stop delivery earlier than the posted time. We
-            have not surveyed stores for an exact cut-off, so check your store page and order
-            with time to spare. What to do once you have missed it is covered in our{' '}
-            <Link href="/posts/late-night-pizza-hours-guide">late-night ordering guide</Link>.
-          </p>
-          <h3>Hours are set per store, not nationally</h3>
-          <p>
-            Franchisees set their own hours based on local demand and staffing. The chain
-            page tells you what is typical; your store page tells you what is true. Campus
-            and city-center stores often run later than suburban ones.
-          </p>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="typical-hours"
-        className="border-y border-line bg-surface-alt"
-      >
-        <div className="mx-auto max-w-5xl px-4 py-12">
-          <h2
-            id="typical-hours"
-            className="flex items-center gap-2 text-3xl font-extrabold tracking-tight text-navy-dark"
-          >
-            <Clock className="h-7 w-7 text-brand" aria-hidden="true" />
-            The usual {BRAND.name} hours pattern
-          </h2>
-          <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
-            Many stores open in the late morning and stay open later on Friday and Saturday
-            than in the week. Treat this as a rough pattern, not the hours of any particular
-            store — franchisees set
-            their own, and your store page has the real answer.
-          </p>
-
-          <div className="table-scroll mt-6 overflow-hidden rounded-card border border-line bg-surface">
-            <table className="w-full text-[14px] sm:text-[15px]">
-              <caption className="sr-only">Common weekly opening-hours pattern</caption>
-              <thead>
-                <tr className="bg-navy text-left text-[11px] uppercase tracking-wide text-white">
-                  <th scope="col" className="px-4 py-3 font-bold">Days</th>
-                  <th scope="col" className="px-4 py-3 font-bold">Usually opens</th>
-                  <th scope="col" className="px-4 py-3 font-bold">Usually closes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {TYPICAL_WEEK.map((row) => (
-                  <tr key={row.days} className="odd:bg-surface even:bg-surface-alt">
-                    <th scope="row" className="px-4 py-3.5 text-left font-bold text-ink">
-                      {row.days}
-                    </th>
-                    <td className="px-4 py-3.5 text-ink">{row.opens}</td>
-                    <td className="px-4 py-3.5 text-ink">{row.closes}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-[13px] text-ink-muted">
-            Campus and city-center stores often close later; some suburban stores close
-            earlier on Sundays. Always confirm your own store before ordering.
-          </p>
-
-        </div>
-      </section>
-
-      <section aria-labelledby="holidays" className="mx-auto max-w-3xl px-4 py-12">
-        <h2 id="holidays" className="text-3xl font-extrabold tracking-tight text-navy-dark">
-          Holiday hours and big-event nights
-        </h2>
-        <div className="prose-guide mt-4">
-          <p>
-            Holidays are where store-by-store hours matter most, because each franchisee
-            decides whether to open, close early or stay closed. Two stores in the same
-            town can make different calls on the same day.
-          </p>
-          <ul>
-            <li>
-              <strong>Thanksgiving and Christmas Day.</strong> The days most likely to see
-              reduced hours or a full closure. If a store is open, expect a later opening
-              and an earlier close than usual.
-            </li>
-            <li>
-              <strong>Christmas Eve and New Year’s Eve.</strong> Often open but closing
-              early — and New Year’s Eve evenings are busy, so order well before the
-              countdown.
-            </li>
-            <li>
-              <strong>New Year’s Day.</strong> Usually open, often busy from mid-afternoon
-              as people avoid cooking.
-            </li>
-            <li>
-              <strong>Big game nights.</strong> Super Bowl Sunday is one of the busiest
-              pizza days of the year. Hours do not change, but waits do: order an hour
-              before kick-off, or pre-order for a set time if the app offers it.
-            </li>
-          </ul>
-          <p>
-            On any of these days, the store page on {BRAND.officialAppNote} is more
-            reliable than a search-engine listing, which is often not updated for
-            one-off holiday hours. For Christmas specifically, see our guide to{' '}
-            <Link href="/posts/dominos-christmas-availability">
-              {BRAND.name} Christmas availability
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="check-hours" className="border-y border-line bg-surface-alt">
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <h2 id="check-hours" className="text-3xl font-extrabold tracking-tight text-navy-dark">
-            How to check your store’s real hours
-          </h2>
-          <ol className="mt-6 space-y-4">
-            {CHECK_STEPS.map((step, i) => (
-              <li key={step.title} className="flex gap-4 rounded-card border border-line bg-surface p-5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-[14px] font-extrabold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-[16px] font-extrabold text-ink">{step.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">{step.body}</p>
-                </div>
+      <HeroLeft
+        label={`${N} stores checked`}
+        title={`${BRAND.name} hours, day by day`}
+        updated={PAGE_UPDATED}
+        intro={
+          <>
+            Every store sets its own hours, so we read the posted hours of {N} randomly chosen stores in {STATE_COUNT}{' '}
+            states. Here is when they really open and close, and what changes on holidays.
+          </>
+        }
+        strip={
+          <ul className="grid grid-cols-7 border border-[#E5E7EB] text-center" aria-label="Typical closing time by day">
+            {BY_DAY.map((d) => (
+              <li key={d.day} className={`border-l border-[#E5E7EB] first:border-l-0 ${d.day === 'friday' || d.day === 'saturday' ? 'bg-navy text-white' : 'bg-[#F9FAFB] text-[#111827]'}`}>
+                <span className="block border-b border-[#E5E7EB]/60 py-2 text-[11px] font-bold uppercase tracking-[0.08em]">{d.label.slice(0, 3)}</span>
+                <span className="block py-3 font-heading text-[13px] font-extrabold sm:text-[16px]">{clock(d.close)}</span>
               </li>
             ))}
-          </ol>
+          </ul>
+        }
+      />
+
+      {/* ── Short answer ───────────────────────────────────────────────── */}
+      <section aria-labelledby="answer" className={`${WHITE} ${BAND}`}>
+        <SectionHead align="left" id="answer" title="The short answer" sub={`Typical posted hours across our sample, read on ${CHECKED}.`} />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-8 lg:grid-cols-[1.2fr_1fr]">
+          <p className={`text-[19px] leading-[1.7] ${INK}`}>
+            Most {BRAND.name} stores open at <strong className="text-brand">{clock(OPEN_MEDIAN)}</strong> and close at{' '}
+            <strong className="text-brand">{clock(MON.close)}</strong> from Sunday to Thursday, then stay open an hour later,
+            to <strong className="text-brand">{clock(SAT.close)}</strong>, on Friday and Saturday. A typical store is open
+            about {Math.round(WEEKLY_HOURS)} hours a week.{' '}
+            {H24 ? `${H24} stores in our sample list 24-hour opening.` : 'None of the stores we checked is open 24 hours.'} Your
+            own store can differ by an hour or more, so check its page before a late order.
+          </p>
+          <dl className={`divide-y divide-[#E5E7EB] ${EDGE} text-[14.5px]`}>
+            {[
+              { k: `Open at ${clock(OPEN_MEDIAN)}`, v: `${OPEN_AT_MEDIAN}% of stores` },
+              { k: `Open at ${clock(OPEN_SECOND.time)}`, v: `${OPEN_SECOND.pct}% of stores` },
+              { k: 'Open past midnight on Saturday', v: `${SAT.pastMidnight}%` },
+              { k: 'Open past midnight on a Monday', v: `${MON.pastMidnight}%` },
+              { k: 'Latest Saturday close', v: clock(SAT.latest) },
+            ].map((r) => (
+              <div key={r.k} className="flex items-baseline justify-between gap-4 px-5 py-3.5">
+                <dt className={BODY}>{r.k}</dt>
+                <dd className="font-heading font-extrabold text-brand">{r.v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <AdSlot slotId="hours-mid" className="py-8" />
-
-      <section aria-labelledby="last-hour" className="mx-auto max-w-3xl px-4 py-12">
-        <h2
-          id="last-hour"
-          className="text-3xl font-extrabold tracking-tight text-navy-dark"
-        >
-          Ordering late? Plan around the cut-off
-        </h2>
-        <div className="prose-guide mt-4">
-          <p>
-            If your store closes at midnight, placing a delivery order by about 11:00pm on a
-            weeknight leaves a comfortable margin before any delivery cut-off your store may
-            have. On Friday and Saturday the same margin applies to the later close.
-          </p>
-          <p>
-            Our late-night guide covers ordering near closing time and the
-            options once every nearby store has stopped taking orders.
-          </p>
+      {/* ── Day by day ─────────────────────────────────────────────────── */}
+      <section aria-labelledby="days" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="days"
+          title="Opening hours, day by day"
+          sub="The middle store on each day: half open earlier or close later, half the other way."
+        />
+        <div className={`relative mx-auto mt-10 max-w-4xl overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[34rem] text-left text-[14.5px]">
+            <caption className="sr-only">Typical {BRAND.name} opening and closing times by day of the week</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className={TH}>Day</th>
+                <th scope="col" className={THR}>Opens</th>
+                <th scope="col" className={THR}>Closes</th>
+                <th scope="col" className={THR}>Open past midnight</th>
+                <th scope="col" className={THR}>Latest close</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {BY_DAY.map((d) => {
+                const weekend = d.day === 'friday' || d.day === 'saturday';
+                return (
+                  <tr key={d.day} className={weekend ? 'bg-navy-soft' : ''}>
+                    <th scope="row" className={`px-4 py-3 font-bold ${INK}`}>{d.label}</th>
+                    <td className="px-3 py-3 text-right tabular-nums">{clock(d.open)}</td>
+                    <td className={`px-3 py-3 text-right font-extrabold tabular-nums ${INK}`}>{clock(d.close)}</td>
+                    <td className="px-3 py-3 text-right font-bold tabular-nums text-brand">{d.pastMidnight}%</td>
+                    <td className="px-3 py-3 text-right tabular-nums">{clock(d.latest)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/posts/late-night-pizza-hours-guide"
-            className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
-          >
-            The full late-night guide
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/delivery-near-me"
-            className="inline-flex items-center gap-2 rounded-md border border-navy px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-navy hover:text-white"
-          >
-            Delivery near me
-          </Link>
+        <div className={`mx-auto mt-6 max-w-3xl space-y-4 text-[15.5px] leading-[1.75] ${BODY}`}>
+          <p>
+            {FRI_LATER}% of stores close later on Friday than on Monday, typically by {FRI_EXTRA} minutes.{' '}
+            {THU_LATER < 25
+              ? `Thursday is still a weekday at most stores: only ${THU_LATER}% stay open later than on Wednesday.`
+              : `Thursday is a half-step: ${THU_LATER}% of stores stay open later than on Wednesday.`}{' '}
+            Sunday goes back to weeknight hours, with {SUN_EARLIER}% of stores closing earlier than on Saturday.
+          </p>
+          <p>
+            Opening time barely moves. {SAME_OPEN_ALL_WEEK}% of stores open at the same time all seven days, so if your
+            store opens at {clock(OPEN_MEDIAN)} on Monday, it almost certainly does on Saturday too.
+          </p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-3xl px-4 pb-16">
-        <FaqAccordion faqs={HOURS_FAQS} heading="Opening hours questions" />
-      </div>
-    </>
+      {/* ── Closing time spread ────────────────────────────────────────── */}
+      <section aria-labelledby="spread" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="spread"
+          title="How late stores stay open"
+          sub="The share of stores closing at each hour, on two weeknights and the two weekend nights."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">
+          {SHARE_DAYS.map((sd) => {
+            const shares = closeShares(sd.day);
+            return (
+              <div key={sd.day} className={`${EDGE} ${GRAY} p-5`}>
+                <h3 className={`text-[15px] font-extrabold uppercase tracking-[0.04em] ${INK}`}>{sd.label}</h3>
+                <ul className="mt-4 space-y-2.5">
+                  {shares.map((s) => (
+                    <li key={s.label} className="grid grid-cols-[7.5rem_1fr_2.75rem] items-center gap-3 text-[13.5px]">
+                      <span className={BODY}>{s.label}</span>
+                      <span className="h-3 bg-[#E5E7EB]" aria-hidden="true">
+                        <span className="block h-full bg-navy" style={{ width: `${s.pct}%` }} />
+                      </span>
+                      <span className={`text-right font-bold tabular-nums ${INK}`}>{s.pct}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <p className={`mx-auto mt-6 max-w-5xl text-[15.5px] leading-[1.75] ${BODY}`}>
+          Midnight is the most common Monday close. By Saturday the 1am column has grown and a few stores run to{' '}
+          {clock(SAT.latest)}. If you are ordering after 11pm on a weeknight, check first.
+        </p>
+      </section>
+
+      {/* ── Latest and earliest ────────────────────────────────────────── */}
+      <section aria-labelledby="extremes" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="extremes"
+          title="The latest and earliest stores we found"
+          sub={`Monday closing times in our sample ran from ${clock(MON.earliest)} to ${clock(MON.latest)}. These stores sit at the two ends.`}
+        />
+        <div className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-2">
+          {[
+            { title: 'Latest on Saturday', list: LATEST_SAT, day: 'saturday' as const, accent: true },
+            { title: 'Earliest on Monday', list: EARLIEST_MON, day: 'monday' as const, accent: false },
+          ].map((block) => (
+            <div key={block.title} className={`${EDGE} ${WHITE} ${block.accent ? 'border-t-4 border-t-brand' : ''}`}>
+              <h3 className={`border-b border-[#E5E7EB] px-5 py-4 text-[15px] font-extrabold uppercase tracking-[0.04em] ${INK}`}>
+                {block.title}
+              </h3>
+              <ul className="divide-y divide-[#E5E7EB]">
+                {block.list.map((s) => (
+                  <li key={s.url} className="flex items-baseline justify-between gap-3 px-5 py-3 text-[14.5px]">
+                    <span className={BODY}>
+                      {s.city}, {s.state}
+                    </span>
+                    <span className="shrink-0 font-extrabold tabular-nums text-brand">
+                      {block.day === 'saturday' ? 'until ' : 'closes '}
+                      {clock(s.days[block.day]![1])}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className={`mx-auto mt-6 max-w-5xl text-[15.5px] leading-[1.75] ${BODY}`}>
+          {BOTH_ENDS.length
+            ? `${BOTH_ENDS.join(' and ')} ${BOTH_ENDS.length === 1 ? 'appears' : 'appear'} on both lists, so the state you live in says little about your store’s hours. Check your own store.`
+            : 'Late and early stores are spread across the country, so the state you live in says little about your store’s hours. Check your own store.'}
+        </p>
+      </section>
+
+      {/* ── Last order ─────────────────────────────────────────────────── */}
+      <section aria-labelledby="last-order" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="last-order"
+          title="Closing time is not last-order time"
+          sub="The pizza still has to be made, baked and, for delivery, driven out. These are the order times we suggest."
+        />
+        <div className={`relative mx-auto mt-10 max-w-3xl overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[28rem] text-left text-[14.5px]">
+            <caption className="sr-only">Suggested latest order time for each posted closing time</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className={TH}>Store closes</th>
+                <th scope="col" className={THR}>Order carryout by</th>
+                <th scope="col" className={THR}>Order delivery by</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {CUTOFFS.map((c) => (
+                <tr key={c.close}>
+                  <th scope="row" className={`px-4 py-3 font-bold ${INK}`}>{clock(c.close)}</th>
+                  <td className="px-3 py-3 text-right tabular-nums">{clock(c.carry)}</td>
+                  <td className="px-3 py-3 text-right font-extrabold tabular-nums text-brand">{clock(c.deliver)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`mx-auto mt-6 max-w-5xl text-[15.5px] leading-[1.75] ${BODY}`}>
+          These margins are our suggestion, not a {BRAND.name} rule: 30 minutes for carryout and 45 for delivery. Store
+          pages list one set of hours, so a store can stop delivery before it shuts. If delivery is greyed out, switch to
+          carryout. Our{' '}
+          <Link href="/posts/late-night-pizza-hours-guide" className={LINK}>
+            late-night guide
+          </Link>{' '}
+          covers what to do once every store nearby has stopped.
+        </p>
+      </section>
+
+      {/* ── Holidays ───────────────────────────────────────────────────── */}
+      <section aria-labelledby="holidays" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="holidays"
+          title="Holiday hours for the coming months"
+          sub="Each owner decides holiday hours, so this is what to expect, not a schedule."
+        />
+        <ul className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {HOLIDAYS.map((h) => (
+            <li key={h.name} className={`flex flex-col ${EDGE} ${WHITE} p-5`}>
+              <p className={`flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.1em] ${MUTED}`}>
+                <CalendarDays className="h-4 w-4 text-navy" aria-hidden="true" />
+                {h.date}
+              </p>
+              <h3 className={`mt-2 text-[17px] font-extrabold uppercase ${INK}`}>{h.name}</h3>
+              <p className="mt-1 text-[13.5px] font-bold text-brand">{h.status}</p>
+              <p className={`mt-2 text-[14.5px] leading-relaxed ${BODY}`}>{h.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className={`mx-auto mt-6 max-w-5xl text-[15px] leading-relaxed ${BODY}`}>
+          Store pages do show holiday changes when an owner enters them, which search listings often miss. For Christmas,
+          see{' '}
+          <Link href="/posts/dominos-christmas-availability" className={LINK}>
+            our Christmas availability guide
+          </Link>
+          .
+        </p>
+      </section>
+
+      <AdSlot slotId="hours-mid" className="bg-[#F9FAFB] py-4" />
+
+      {/* ── Check your store ───────────────────────────────────────────── */}
+      <section aria-labelledby="check" className={`${WHITE} ${BAND}`}>
+        <SectionHead align="left" id="check" title="How to check your own store" />
+        <ol className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2">
+          {CHECK_STEPS.map((s, i) => (
+            <li key={s.title} className={`flex gap-4 ${EDGE} ${GRAY} p-5`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-navy/25 bg-navy-soft text-navy">
+                <s.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className={`text-[15px] font-extrabold uppercase tracking-[0.02em] ${INK}`}>
+                  {i + 1}. {s.title}
+                </h3>
+                <p className={`mt-1 text-[14.5px] leading-relaxed ${BODY}`}>{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className={`mx-auto mt-6 max-w-5xl text-[15px] leading-relaxed ${BODY}`}>
+          Why the store your address is matched to may not be the closest one:{' '}
+          <Link href="/delivery-near-me" className={LINK}>
+            how delivery zones work
+          </Link>
+          .
+        </p>
+      </section>
+
+      {/* ── Method and sources ─────────────────────────────────────────── */}
+      <section aria-labelledby="method" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="method"
+          title="How we got these hours"
+          sub={`A random sample of ${N} store pages, read on ${CHECKED}.`}
+        />
+        <div className={`mx-auto mt-8 max-w-3xl space-y-4 text-[15.5px] leading-[1.75] ${BODY}`}>
+          <p>
+            {BRAND.name} store locator lists about {SAMPLE.pagesInSitemap.toLocaleString('en-US')} US store pages, close
+            to the 7,186 US stores the company reported for 2025. We drew {N} of them at random and recorded the
+            hours each page posts for every day of the week. The sample covers {STATE_COUNT} states.
+          </p>
+          <p>
+            A sample this size puts each percentage on this page within about {Math.round(98 / Math.sqrt(N))} points of the
+            figure for all stores, but it cannot tell you any single store’s hours. Posted hours are the store’s regular hours; holiday changes and early
+            delivery cut-offs may not be included.
+          </p>
+        </div>
+        <SourceTable
+          rows={[
+            { figure: 'Store pages sampled', value: String(N), source: 'Checked' },
+            { figure: 'States covered', value: String(STATE_COUNT), source: 'Checked' },
+            { figure: 'Typical opening time', value: clock(OPEN_MEDIAN), source: 'Checked' },
+            { figure: 'Typical Monday close', value: clock(MON.close), source: 'Checked' },
+            { figure: 'Typical Friday close', value: clock(FRI.close), source: 'Checked' },
+            { figure: 'US stores, 2025', value: '7,186', source: 'Published' },
+            { figure: 'Pizzas on Super Bowl Sunday', value: 'About 2.4 million', source: 'Published' },
+            { figure: 'Christmas Day opening is optional', value: 'Spokesperson', source: 'Reported' },
+          ]}
+        />
+        <p className={`mx-auto mt-5 max-w-3xl text-[14px] leading-relaxed ${MUTED}`}>
+          Checked: posted hours on pizza.dominos.com store pages. Published: {BRAND.name} Q4 2025 earnings call and its{' '}
+          <a
+            href="https://media.dominos.com/stories/dominos-prepares-to-tackle-footballs-biggest-sunday-of-the-year/"
+            className={LINK}
+            rel="noopener"
+            target="_blank"
+          >
+            game-day story
+          </a>
+          . Reported: {BRAND.name} spokespeople quoted by CBS News, Newsweek and Good Housekeeping.
+        </p>
+        <div className="mx-auto mt-10 max-w-3xl">
+          <h3 className={`text-[16px] font-extrabold uppercase tracking-[0.03em] ${INK}`}>What we could not confirm</h3>
+          <NotChecked
+            items={[
+              'Separate delivery hours. Store pages list one set of hours, and some stores stop delivery earlier.',
+              'Holiday hours for 2026, which owners set close to the day.',
+              'Whether hours change with the seasons at stores in college towns or resort areas.',
+              'Any store’s hours after the day we checked. Owners can change them at any time.',
+            ]}
+          />
+        </div>
+      </section>
+
+      <FaqList id="faq" title="Opening hours questions" faqs={FAQS} tone="white" />
+
+      <section aria-labelledby="related" className={`${GRAY} ${BAND}`}>
+        <SectionHead align="left" id="related" title="Keep reading" />
+        <ul className="mx-auto mt-9 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { href: '/posts/late-night-pizza-hours-guide', title: 'Late-night ordering', text: 'What to do near closing time.' },
+            { href: '/posts/dominos-christmas-availability', title: 'Christmas hours', text: 'What to expect on each day.' },
+            { href: '/delivery-near-me', title: 'Delivery, costed', text: 'Fees, zones and the real cost.' },
+            { href: '/posts/dominos-happy-hour', title: 'Happy hour', text: 'Does the time of day change the price?' },
+          ].map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className={`group flex h-full flex-col ${EDGE} ${WHITE} p-5 transition-colors hover:border-navy`}>
+                <h3 className={`text-[15px] font-extrabold uppercase ${INK} group-hover:text-navy`}>{r.title}</h3>
+                <p className={`mt-1.5 flex-1 text-[14px] leading-relaxed ${BODY}`}>{r.text}</p>
+                <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.06em] text-brand">
+                  Read
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <CtaBand />
+    </MontserratScope>
   );
 }

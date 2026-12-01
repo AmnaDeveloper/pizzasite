@@ -7,12 +7,19 @@ import { formatLongDate, toIsoDate } from '@/lib/utils/date';
 export default function PostCard({
   post,
   priority = false,
+  flat = false,
 }: {
   post: Post;
   priority?: boolean;
+  /** Square edges and the #E5E7EB border used on the redesigned pages. */
+  flat?: boolean;
 }) {
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-navy">
+    <article
+      className={`group flex h-full flex-col overflow-hidden border bg-white transition-colors hover:border-navy ${
+        flat ? 'border-[#E5E7EB]' : 'rounded-card border-line'
+      }`}
+    >
       <Link href={`/posts/${post.slug}`} className="relative block aspect-[16/10]">
         <Image
           src={post.image}
@@ -31,7 +38,11 @@ export default function PostCard({
         {/* Title and excerpt are each clamped to two lines so every card in
             a row is exactly the same height. Switch to line-clamp-1 for a denser
             grid if titles are short. */}
-        <h3 className="mt-1.5 line-clamp-2 min-h-[2.75em] text-[17px] font-extrabold leading-snug text-ink">
+        <h3
+          className={`mt-1.5 line-clamp-2 min-h-[2.75em] font-extrabold leading-snug ${
+            flat ? 'text-[16px] uppercase text-[#111827]' : 'text-[17px] text-ink'
+          }`}
+        >
           <Link href={`/posts/${post.slug}`} className="hover:text-brand">
             {post.title}
           </Link>

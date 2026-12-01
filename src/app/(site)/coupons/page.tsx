@@ -1,203 +1,297 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Calculator,
-  CalendarCheck,
-  Gift,
-  Info,
-  ListChecks,
-  Mail,
-  Repeat,
-  Search,
-  ShieldCheck,
-  ShoppingBasket,
-  Star,
-  Store,
-  Ticket,
-  TriangleAlert,
-  User,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, Gift, ListChecks, Mail, ShoppingBasket, Store } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import CouponsClient, { type CouponSaving } from '@/components/CouponsClient';
-import FaqAccordion from '@/components/FaqAccordion';
-import PostCard from '@/components/PostCard';
-import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
-import PriceNote from '@/components/PriceNote';
+import AdSlot from '@/components/AdSlot';
 import PriceTag from '@/components/PriceTag';
+import {
+  BAND,
+  BODY,
+  CtaBand,
+  EDGE,
+  FaqList,
+  GRAY,
+  Hero,
+  INK,
+  LINK,
+  MUTED,
+  MontserratScope,
+  NotChecked,
+  SectionHead,
+  SourceTable,
+  WHITE,
+  usd,
+} from '@/components/menu-pages/ui';
+import { REWARD_VALUE_EST } from '@/components/menu-pages/extras';
 import { absoluteUrl, generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
 import { getDealValues } from '@/lib/deal-values';
+import { getMenuItem } from '@/lib/content';
 import { authors } from '@/data/authors';
 import { coupons } from '@/data/coupons';
-import { BRAND, CURRENCY_SYMBOL, SITE_NAME, SITE_URL } from '@/lib/site-config';
-import { monthYearOf, formatLongDate, toIsoDate } from '@/lib/utils/date';
-import { getPost } from '@/lib/content';
-import type { Post } from '@/data/types';
+import { BRAND, PRICE_SOURCE, SITE_URL } from '@/lib/site-config';
+import { checkedDate } from '@/lib/price-source';
 import { PAGE_DATES } from '@/lib/page-dates';
-import { PRICE_ADJ } from '@/lib/price-source';
 
-/** Date this page's content last changed — update it with the content. */
+/** Day this page's content last really changed. Update it with the content. */
 const PAGE_UPDATED = PAGE_DATES['/coupons'];
 const PAGE_PUBLISHED = '2026-09-17';
-
-const money = (n: number) => `${CURRENCY_SYMBOL}${n.toFixed(2)}`;
 
 const CRUMBS = [
   { name: 'Home', path: '/' },
   { name: 'Coupons & Deals', path: '/coupons' },
 ];
 
-/*
- * Worked values are computed once at module level so the takeaways, tables,
- * cards and FAQ answers all quote identical figures.
- */
+/* ── Deal prices (reported, see coupons.ts) ─────────────────────────────── */
+const CARRYOUT = 7.99;
+const MIX = 6.99;
+const COMBO = 19.99;
+
+/* ── Menu prices from our store check ───────────────────────────────────── */
+type Size = { name: string; price: number; verified?: boolean };
+const sizeOf = (slug: string, name: string): Size | undefined =>
+  getMenuItem(slug)?.sizes.find((s) => s.name === name);
+
+const LARGE = sizeOf('classic-cheese-pizza', 'Large'); // $13.99, checked
+const MEDIUM = sizeOf('classic-cheese-pizza', 'Medium'); // estimate
+const XL = sizeOf('classic-cheese-pizza', 'Extra Large'); // estimate
+const WINGS = sizeOf('chicken-wings', 'Plain');
+const BITES = sizeOf('bread-bites', 'Parmesan');
+const SCB = sizeOf('stuffed-cheesy-bread', 'Classic');
+const PASTA = sizeOf('chicken-alfredo-pasta', 'Chicken Alfredo');
+const SANDWICH = sizeOf('oven-baked-sandwiches', 'Italian');
+
+/* ── Pizza per dollar ───────────────────────────────────────────────────── */
+const AREA = (inches: number) => Math.PI * (inches / 2) ** 2;
+const SQ_LARGE = AREA(14);
+const SQ_MEDIUM = AREA(12);
+const SQ_XL = AREA(16);
+
+type PerDollar = { label: string; detail: string; price: number; area: number; deal: boolean; verified?: boolean };
+const PER_DOLLAR: PerDollar[] = [
+  { label: 'Carryout deal', detail: 'Large 14-inch, 1 topping', price: CARRYOUT, area: SQ_LARGE, deal: true },
+  { label: 'Mix & Match', detail: 'Medium 12-inch, 2 toppings', price: MIX, area: SQ_MEDIUM, deal: true },
+  { label: 'Perfect Combo', detail: 'Two medium pizzas, plus two sides', price: COMBO, area: SQ_MEDIUM * 2, deal: true },
+  ...(XL ? [{ label: 'Menu price', detail: 'Extra large 16-inch cheese', price: XL.price, area: SQ_XL, deal: false, verified: XL.verified }] : []),
+  ...(LARGE ? [{ label: 'Menu price', detail: 'Large 14-inch cheese', price: LARGE.price, area: SQ_LARGE, deal: false, verified: LARGE.verified }] : []),
+  ...(MEDIUM ? [{ label: 'Menu price', detail: 'Medium 12-inch cheese', price: MEDIUM.price, area: SQ_MEDIUM, deal: false, verified: MEDIUM.verified }] : []),
+];
+const perDollar = (r: PerDollar) => r.area / r.price;
+const CARRY_PD = SQ_LARGE / CARRYOUT;
+const LARGE_PD = LARGE ? SQ_LARGE / LARGE.price : 0;
+const MORE_PCT = LARGE_PD ? Math.round((CARRY_PD / LARGE_PD - 1) * 100) : 0;
+
+/* ── Group planner ──────────────────────────────────────────────────────── */
+// A large (8 slices) feeds about three people, a medium (8 smaller slices) about two.
+const GROUPS = [1, 2, 3, 4, 6, 8];
+function pickedUp(people: number) {
+  const larges = Math.ceil(people / 3);
+  return { text: `${larges} large ${larges === 1 ? 'pizza' : 'pizzas'} on the carryout deal`, total: larges * CARRYOUT };
+}
+function delivered(people: number) {
+  // Mix & Match needs two items, and each medium pizza feeds about two people.
+  const mediums = Math.max(2, Math.ceil(people / 2));
+  return { text: `${mediums} medium pizzas on Mix & Match`, total: mediums * MIX };
+}
+const atMenu = (people: number) => (LARGE ? Math.ceil(people / 3) * LARGE.price : 0);
+
+/* ── Mix & Match: what each slot saves ──────────────────────────────────── */
+type Slot = { item: string; href: string; size?: Size; est?: number };
+const SLOTS: Slot[] = [
+  { item: 'Medium 2-topping pizza', href: '/menus-prices/classic-cheese-pizza', est: REWARD_VALUE_EST },
+  { item: 'Oven-baked sandwich', href: '/menus-prices/oven-baked-sandwiches', size: SANDWICH },
+  { item: 'Stuffed Cheesy Bread', href: '/menus-prices/stuffed-cheesy-bread', size: SCB },
+  { item: 'Chicken Alfredo pasta', href: '/menus-prices/chicken-alfredo-pasta', size: PASTA },
+  { item: '16-piece Bread Bites', href: '/menus-prices/bread-bites', size: BITES },
+];
+const slotPrice = (s: Slot) => s.size?.price ?? s.est ?? 0;
+
+/* ── Rewards points on top of a deal ────────────────────────────────────── */
+// Every signed-in order of $5 or more earns 10 points (see /rewards).
+const BEST_CENTS = BITES ? BITES.price / 20 : 0.3; // 20 points buy 16 Bread Bites
+const PIZZA_CENTS = REWARD_VALUE_EST / 60; // 60 points buy a medium 2-topping pizza
+const AFTER_POINTS = [
+  { deal: 'Carryout large pizza', price: CARRYOUT },
+  { deal: 'Two Mix & Match items', price: MIX * 2 },
+  { deal: 'Perfect Combo', price: COMBO },
+];
+
+/* ── Worked savings shared with the best-deals guide ────────────────────── */
 const DEAL_VALUES = getDealValues();
-const byId = (id: string) => DEAL_VALUES.find((d) => d.coupon.id === id);
-const carryout = byId('cpn-carryout-deal');
-const mixMatch = byId('cpn-mix-match');
-const combo = byId('cpn-perfect-combo');
+const carryout = DEAL_VALUES.find((d) => d.coupon.id === 'cpn-carryout-deal');
+const combo = DEAL_VALUES.find((d) => d.coupon.id === 'cpn-perfect-combo');
 
-const SAVINGS: Record<string, CouponSaving> = Object.fromEntries(
-  DEAL_VALUES.map((d) => [d.coupon.id, { saving: d.saving, savingPct: d.savingPct }]),
-);
-
-/** Situation → deal. The quick answer most searchers are actually after. */
-const BEST_BY_SITUATION = [
+/* ── Where the sources disagree ─────────────────────────────────────────── */
+const CONFLICTS = [
   {
-    situation: 'One or two people, you can pick up',
-    couponId: 'cpn-carryout-deal',
-    icon: User,
-    why: 'Lowest price on a large pizza or 8 wings, and no delivery fee or tip.',
+    question: 'Which pizza the $7.99 carryout deal covers',
+    claims: [
+      'A large 1-topping pizza: Domino’s deals page wording and EatDrinkDeals (October 2026)',
+      'All 1-topping pizzas: The Krazy Coupon Lady (November 2026)',
+      'A medium 1-topping pizza: GrabOn (July 2026)',
+    ],
+    our: `We work it out on a large. If your store’s tile says medium, the deal saves about ${MEDIUM ? usd(MEDIUM.price - CARRYOUT) : '$4.00'} instead.`,
   },
   {
-    situation: 'Two people who want different things',
-    couponId: 'cpn-mix-match',
-    icon: Users,
-    why: 'Each qualifying item is $6.99, and it works for delivery too.',
+    question: 'What comes in the $19.99 Perfect Combo',
+    claims: [
+      'Two medium 1-topping pizzas, 16-piece Parmesan Bread Bites and 8-piece Cinnamon Twists: The Krazy Coupon Lady',
+      'Two medium pizzas and two orders of Bread Bites: one deal site',
+      'Some listings add a 2-liter drink',
+    ],
+    our: 'We count only the two pizzas and one order of Bread Bites, so our saving is the lowest it could be.',
   },
   {
-    situation: 'Three or four people',
-    couponId: 'cpn-perfect-combo',
+    question: 'Whether every store charges the same',
+    claims: [
+      'Domino’s says some locations charge more',
+      'Savings.com lists the carryout deal at $8.99 and Mix & Match from $7.99',
+      'CouponCabin lists two medium 1-topping pizzas and 16 Bread Bites at $21.99',
+    ],
+    our: 'Every saving on this page uses the lowest reported price. Add a dollar per item if your store is one of the dearer ones.',
+  },
+  {
+    question: 'How you have to order the carryout deal',
+    claims: [
+      'Domino’s fine print says you may need to ask for the offer',
+      'EatDrinkDeals says phone orders no longer qualify',
+    ],
+    our: 'Order in the app or on the site with carryout selected, and check the total drops before you pay.',
+  },
+];
+
+/* ── Ways to find a working code ────────────────────────────────────────── */
+const CODE_STEPS = [
+  {
+    icon: Store,
+    title: 'Your own store’s deals page',
+    body: 'Enter your address on dominos.com or in the app, then open Deals. Stores choose which promotions they run, so this is the only complete list for you.',
+  },
+  {
     icon: ShoppingBasket,
-    why: 'Two medium pizzas plus two sides for one price.',
+    title: 'Switch to carryout first',
+    body: 'Carryout-only prices do not show in delivery mode. Change the order type, then look at the deals again.',
   },
   {
-    situation: 'You order every few weeks',
-    couponId: 'cpn-loyalty-free',
+    icon: Mail,
+    title: 'Email and text sign-ups',
+    body: 'Codes sent to subscribers are usually single use and tied to one account, which is why a friend’s code fails for you.',
+  },
+  {
     icon: Gift,
-    why: 'Sign in each time and roughly every sixth order earns a free medium pizza.',
+    title: 'Sign in for points',
+    body: 'Deal orders of $5 or more still earn Rewards points when you are signed in, carryout included.',
+  },
+  {
+    icon: ListChecks,
+    title: 'Check the qualifying list',
+    body: 'If a deal will not apply, one item in the basket is outside its list. Swap it and watch the total.',
   },
 ];
 
-const COUPON_FAQS = [
+/* ── Warning signs ──────────────────────────────────────────────────────── */
+const WARNINGS = [
   {
-    question: `Does ${BRAND.name} have a $7.99 deal?`,
-    answer: `Domino’s has shown a weeklong carryout offer of $7.99 on a large 1-topping pizza, and some stores charge more. Against a large cheese pizza at $13.99 — the price we checked at a Columbus, Ohio store — that saves at least ${carryout ? money(carryout.saving) : '$6.00'}, before you count the delivery fee and tip you also avoid. Participation is decided store by store, so check your own store's deals page after entering your address.`,
+    title: 'The item would cost less at menu price',
+    body: `16 Bread Bites are ${BITES ? usd(BITES.price) : '$5.99'} on the menu. Put them in a $6.99 Mix & Match slot and you pay a dollar more for the same food.`,
   },
   {
-    question: `What is the ${BRAND.name} Mix & Match deal?`,
-    answer: `You pick two or more items from a qualifying list — a medium pizza, a pasta, a sandwich, a side — and each one costs $6.99, the price reported in November 2026 (some stores charge more). In our example, a chicken alfredo pasta ($8.49) and an Italian sandwich ($8.99) — both checked prices — cost ${mixMatch ? money(mixMatch.menuPrice) : '$17.48'} at menu price and about ${mixMatch ? money(mixMatch.dealPrice) : '$13.98'} on the deal. It only applies when every item is on the qualifying list.`,
+    title: 'The deal is delivery and the fee is not counted',
+    body: 'A deal tile never includes the delivery fee or the tip. Compare checkout totals, not tile prices.',
   },
   {
-    question: `How do I get ${BRAND.name} coupons that actually work?`,
-    answer:
-      'Enter your address on the official site or app and open the deals page for your store — that list is the only reliable source, because franchise stores opt into promotions individually. Then sign up for the email list and the rewards program, which is where targeted codes are sent. Codes on coupon aggregator sites are often expired.',
+    title: 'Extra toppings creep in',
+    body: 'Deal prices cover one or two toppings. Each extra one adds to the price, and three extras can cancel most of a Mix & Match saving.',
   },
   {
-    question: `Why is my ${BRAND.name} coupon code not working?`,
-    answer:
-      'The usual reasons, in order: your store is not taking part in that promotion; you are in delivery mode on a carryout-only offer; one item in your basket is not on the qualifying list; the code was a targeted one tied to someone else’s account; or it has simply expired. Switching between carryout and delivery and re-checking the qualifying list fixes most of them.',
-  },
-  {
-    question: `Which ${BRAND.name} deal saves the most money?`,
-    answer: `Of the savings we can work out from checked prices, the $7.99 carryout large — about ${carryout?.savingPct ?? 43}% off the menu price of a large cheese pizza at the store we checked. For three or four people, the $19.99 Perfect Combo comes to about ${combo ? money(combo.perPerson) : '$5.00'} a head. Mix & Match can save more on a single item — about $8 on a medium 2-topping pizza at our estimated $14.99 menu price — but only a dollar or two on pasta or a sandwich, and it works for delivery.`,
-  },
-  {
-    question: `Can I combine two ${BRAND.name} deals on one order?`,
-    answer:
-      'Usually not — the checkout applies one deal price per item. Whether a Rewards redemption can go into the same order as a deal depends on the current terms, so check in the app before you build the order.',
-  },
-  {
-    question: `Do ${BRAND.name} deals work for delivery?`,
-    answer:
-      'Many do, but the best-value ones are often carryout-only, and every delivery order adds a delivery fee and a tip that the deal does not cover. Compare the final checkout total, not the tile price — a deal that is cheaper on the tile can be dearer once the fee is added.',
-  },
-  {
-    question: 'Are the deals on this page live promotional codes?',
-    answer:
-      'No. This page lists the four Domino’s US deals we could confirm in November 2026 — from the wording on Domino’s deals page and two regularly updated deal roundups — with worked savings. We have not tested the deal prices at a checkout, and we do not list codes: live offers differ by store, and the only reliable list is your own store’s deals page.',
-  },
-  {
-    question: 'Why does a nationally advertised deal not appear at my store?',
-    answer:
-      'Because participation is decided store by store. Franchisees absorb the cost of a discount, so a promotion advertised nationally is live only at the stores that opted in. If it is not on your store deals page, no code will make it appear.',
-  },
-  {
-    question: 'How do I get the most out of a flat-price deal?',
-    answer:
-      'Put the most expensive qualifying item into the slot. The deal price is the same whichever qualifying item you pick, so choose the one with the highest menu price — and remember that extra toppings or upgrades can still add a charge.',
+    title: 'You add food to reach a minimum',
+    body: 'Spending eight dollars more to unlock a five-dollar discount leaves you three dollars worse off, whatever the screen says.',
   },
 ];
 
-const RELATED_SLUGS = [
-  'best-pizza-deals-this-month',
-  'mix-and-match-deal-explained',
-  'how-to-save-money-on-pizza-delivery',
+const FAQS = [
+  {
+    question: `What is the best ${BRAND.name} deal right now?`,
+    answer: `For one to three people who can pick up, the $7.99 carryout large. It gives ${CARRY_PD.toFixed(1)} square inches of pizza per dollar, ${MORE_PCT}% more than a large bought at the ${LARGE ? usd(LARGE.price) : '$13.99'} menu price we checked. For four people the $19.99 Perfect Combo is the better meal because it adds two sides.`,
+  },
+  {
+    question: `Does ${BRAND.name} still have the $7.99 carryout deal?`,
+    answer: 'It was reported as running in November 2026 by The Krazy Coupon Lady and shown on Domino’s deals page. It is carryout only, at participating stores, and some stores charge more. Reports differ on whether it covers a large or a medium pizza, so read your store’s tile.',
+  },
+  {
+    question: `How much is the ${BRAND.name} Mix & Match deal?`,
+    answer: `$6.99 each when you buy two or more qualifying items, with higher prices at some locations. It saves the most on a medium 2-topping pizza (about ${usd(REWARD_VALUE_EST - MIX)} by our estimate) and the least on pasta or Stuffed Cheesy Bread (${PASTA ? usd(PASTA.price - MIX) : '$1.50'}). Bread Bites cost less outside the deal.`,
+  },
+  {
+    question: 'What comes with the Perfect Combo?',
+    answer: 'Two medium 1-topping pizzas, 16-piece Parmesan Bread Bites and an 8-piece order of Cinnamon Twists for $19.99, according to The Krazy Coupon Lady in November 2026. Some listings add a 2-liter drink and some stores charge $21.99, so check the tile at your store.',
+  },
+  {
+    question: `What is the cheapest way to feed four people at ${BRAND.name}?`,
+    answer: `Two carryout large pizzas at $7.99 each, ${usd(CARRYOUT * 2)} in all, if your store lets you use the deal twice. For delivery, two Mix & Match medium pizzas cost ${usd(MIX * 2)}, and the Perfect Combo costs ${usd(COMBO)} with two sides added. At menu price two large cheese pizzas were ${LARGE ? usd(LARGE.price * 2) : '$27.98'} at the store we checked.`,
+  },
+  {
+    question: 'Do deal orders earn Domino’s Rewards points?',
+    answer: `Yes, any signed-in order of $5 or more earns 10 points, once a day. Spent on Bread Bites, 10 points are worth about ${usd(BEST_CENTS * 10)}, which brings a $7.99 carryout pizza down to about ${usd(CARRYOUT - BEST_CENTS * 10)} in real terms.`,
+  },
+  {
+    question: `Why is my ${BRAND.name} coupon not working?`,
+    answer: 'Usually one of five things: your store is not running that offer, you are in delivery mode on a carryout-only deal, one item is outside the qualifying list, the code belongs to someone else’s account, or it has expired. Switching to carryout and checking the list fixes most of them.',
+  },
+  {
+    question: `Can I use two ${BRAND.name} coupons on one order?`,
+    answer: 'Not on the same item. Each item takes one deal price. You can put different items on different deals in one basket, such as a carryout pizza and a separate side at menu price.',
+  },
+  {
+    question: `Does ${BRAND.name} have a happy hour?`,
+    answer: 'We found no US happy hour or time-of-day discount. The deals on this page apply whenever the store is open.',
+  },
+  {
+    question: 'Are the deals on this page live codes?',
+    answer: 'No. They are the national deals reported in November 2026, with savings worked out from menu prices we checked. We have not tested the deal prices at a checkout, and we do not list codes, because the only reliable list is your own store’s deals page.',
+  },
 ];
-const relatedPosts = RELATED_SLUGS.map((slug) => getPost(slug)).filter((p): p is Post => Boolean(p));
 
-const JUMP_LINKS = [
-  { href: '#best-deal', label: 'Best deal by situation' },
-  { href: '#deal-math', label: 'What each deal saves' },
-  { href: '#deal-types', label: 'The deals, explained' },
-  { href: '#find-codes', label: 'Finding codes that work' },
-  { href: '#how-to-read', label: 'Spotting a bad deal' },
-  { href: '#faq', label: 'FAQ' },
+const RELATED = [
+  { href: '/posts/best-pizza-deals-this-month', title: 'Every deal ranked', text: 'The four deals in order of what they take off.' },
+  { href: '/posts/mix-and-match-deal-explained', title: 'Mix & Match explained', text: 'Which items to put in each slot.' },
+  { href: '/posts/carryout-vs-delivery-which-is-cheaper', title: 'Carryout or delivery', text: 'Where the price gap really comes from.' },
+  { href: '/rewards', title: 'Rewards, priced', text: 'What each reward is worth per point.' },
 ];
 
-const TITLE = `${BRAND.name} Coupons & Deals (${monthYearOf(PAGE_UPDATED)})`;
-const DESCRIPTION =
-  `Which ${BRAND.name} deal saves the most? The $7.99 carryout deal, Mix & Match and the ` +
-  '$19.99 Perfect Combo, worked out against real menu prices.';
+const TITLE = `${BRAND.name} Coupons & Deals (${PAGE_UPDATED.slice(0, 4)})`;
+const DESCRIPTION = `${BRAND.name} deals worked out at real menu prices: the $7.99 carryout large gives ${MORE_PCT}% more pizza per dollar than the menu. Best deal for 1 to 8 people.`;
 
-/*
- * Title is ~40 characters so the " | Slice & Save" suffix still fits inside
- * Google's display width; the description stays under 155 characters.
- */
 export const metadata: Metadata = generatePageSEO({
   title: TITLE,
   description: DESCRIPTION,
   path: '/coupons',
   image: '/images/coupons-hero.jpg',
-  imageAlt: `${BRAND.name} coupons and deal types compared`,
+  imageAlt: `${BRAND.name} deals compared by price per square inch`,
   keywords: [
     'dominos coupons',
     'dominos deals',
-    'dominos coupon codes',
-    'dominos 7.99 deal',
+    'dominos deals today',
+    'dominos 7.99 carryout deal',
     'dominos mix and match deal',
-    'dominos carryout deal',
+    'dominos perfect combo',
     'best dominos deal',
+    'dominos coupon not working',
   ],
 });
 
-const SECTION_HEADING =
-  'scroll-mt-32 text-[1.75rem] font-extrabold leading-tight tracking-tight text-navy-dark sm:text-[2rem]';
+const TH = 'px-4 py-3 font-bold';
+const THR = 'px-3 py-3 text-right font-bold';
 
 export default function CouponsPage() {
   const url = absoluteUrl('/coupons');
-
-  // Article markup ties the page to the people who research it (E-E-A-T) and
-  // states its real publish and update dates.
   const pageSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     '@id': `${url}#article`,
-    headline: `${BRAND.name} coupons and deals: which one actually saves you money`,
+    headline: `${BRAND.name} coupons and deals, worked out at real menu prices`,
     description: DESCRIPTION,
     url,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
@@ -205,627 +299,503 @@ export default function CouponsPage() {
     dateModified: PAGE_UPDATED,
     inLanguage: 'en-US',
     image: absoluteUrl('/images/coupons-hero.jpg'),
-    author: authors.map((a) => ({
-      '@type': 'Person',
-      name: a.name,
-      jobTitle: a.role,
-      url: absoluteUrl(`/team#${a.slug}`),
-    })),
+    author: authors.map((a) => ({ '@type': 'Person', name: a.name, jobTitle: a.role, url: absoluteUrl(`/team#${a.slug}`) })),
     publisher: { '@id': `${SITE_URL}/#organization` },
-    about: { '@type': 'Thing', name: `${BRAND.name} coupons and deals` },
   };
 
   return (
-    <>
-      <JsonLd data={[pageSchema, breadcrumbSchema(CRUMBS), faqSchema(COUPON_FAQS)]} />
-
-      <div className="mx-auto max-w-6xl px-4">
-        <Breadcrumbs crumbs={CRUMBS} />
+    <MontserratScope className="-mb-20">
+      <JsonLd data={[pageSchema, breadcrumbSchema(CRUMBS), faqSchema(FAQS)]} />
+      <div className={GRAY}>
+        <div className="mx-auto max-w-5xl px-4">
+          <Breadcrumbs crumbs={CRUMBS} />
+        </div>
       </div>
 
-      {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <header className="relative overflow-hidden bg-navy text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_30rem_at_85%_0%,rgba(255,255,255,0.14),transparent_60%)]"
-        />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.1em]">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white" />
-              Updated {monthYearOf(PAGE_UPDATED)}
-            </p>
-            <h1 className="mt-5 text-[2.35rem] font-black leading-[1.05] tracking-tight sm:text-[3.1rem]">
-              {BRAND.name}{' '}
-              <span className="relative whitespace-nowrap">
-                coupons & deals
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 -bottom-1 h-1.5 rounded-full bg-brand sm:h-2"
-                />
-              </span>
-              : which one actually saves you money
-            </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/85">
-              Promotions rotate every few weeks, but the deal structures underneath them
-              barely change. We worked out the same food at menu price and on each deal, so
-              you can see what every offer type really saves — and which one fits the order
-              you’re about to place.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href="#best-deal"
-                className="inline-flex items-center gap-2 rounded-md bg-brand px-5 py-3 text-[15px] font-bold text-white shadow-lg shadow-black/15 transition-colors hover:bg-brand-dark"
-              >
-                Find my best deal
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href="#deal-math"
-                className="inline-flex items-center gap-2 rounded-md border border-white/45 bg-white/5 px-5 py-3 text-[15px] font-bold text-white transition-colors hover:bg-white/15"
-              >
-                See what each deal saves
-              </a>
-            </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-white/80">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                By{' '}
-                {authors.map((a, i) => (
-                  <span key={a.slug}>
-                    {i > 0 ? ' & ' : ''}
-                    <Link
-                      href={`/team#${a.slug}`}
-                      className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white"
-                    >
-                      {a.name}
-                    </Link>
-                  </span>
-                ))}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-                Last updated{' '}
-                <time dateTime={toIsoDate(PAGE_UPDATED)}>{formatLongDate(PAGE_UPDATED)}</time>
-              </span>
-            </div>
-          </div>
+      <Hero lead={`${BRAND.name} deals`} accent="worked out" updated={PAGE_UPDATED}>
+        Three national deals were running in November 2026, on top of Rewards points. We priced the same
+        food at a real store to show what each one saves, how much pizza a dollar buys, and which deal fits your group.
+      </Hero>
 
-          {/* Photo with the headline deal pinned to it. */}
-          <div className="relative">
-            <div className="relative aspect-[16/11] overflow-hidden rounded-card shadow-2xl shadow-black/30 ring-1 ring-white/15">
-              <Image
-                src="/images/coupons-hero.jpg"
-                alt="Coupons, percentage-off tags and a gift card scattered over a table of pizza sides"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 520px"
-                className="object-cover"
-              />
-            </div>
-            {carryout ? (
-              <div className="relative -mt-10 ml-4 mr-10 rounded-card bg-surface p-4 text-ink shadow-xl shadow-black/25 sm:absolute sm:-bottom-6 sm:-left-6 sm:m-0 sm:w-72">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
-                  Best single deal
-                </p>
-                <div className="mt-1.5 flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[15px] font-extrabold leading-snug">Carryout large pizza</p>
-                    <p className="text-[13px] text-ink-muted">1 topping</p>
-                  </div>
-                  <p className="text-[2rem] font-black leading-none tabular-nums text-brand">
-                    {money(carryout.dealPrice)}
+      {/* ── The deals right now ────────────────────────────────────────── */}
+      <section aria-labelledby="deals" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="deals"
+          title="The deals running now"
+          sub="Reported for US stores in November 2026. Your store chooses which ones it runs, and some charge more."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">
+          {coupons.map((c, i) => (
+            <article key={c.id} id={c.id} className={`flex scroll-mt-32 flex-col ${EDGE} ${GRAY} ${i === 0 ? 'border-t-4 border-t-brand' : ''}`}>
+              <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-5">
+                <div>
+                  <p className={`text-[12px] font-bold uppercase tracking-[0.12em] ${i === 0 ? 'text-brand' : MUTED}`}>
+                    {c.type}
                   </p>
+                  <h3 className={`mt-1.5 text-[17px] font-extrabold uppercase leading-snug ${INK}`}>
+                    {c.title.split(':')[0]}
+                  </h3>
                 </div>
-                <p className="mt-3 rounded-md bg-brand-soft px-2.5 py-1.5 text-[13px] font-bold text-brand-dark">
-                  Saves {money(carryout.saving)} ({carryout.savingPct}%) vs menu price
+                <p className="shrink-0 font-heading text-[1.9rem] font-extrabold leading-none text-brand">{c.discount}</p>
+              </div>
+              <div className="flex flex-1 flex-col px-5 py-5">
+                <p className={`text-[15px] leading-relaxed ${BODY}`}>{c.desc}</p>
+                <p className={`mt-4 ${EDGE} ${WHITE} px-4 py-3 text-[14px] leading-relaxed ${BODY}`}>
+                  <strong className={INK}>How to get it:</strong> {c.howTo}
+                </p>
+                <p className={`mt-auto pt-4 text-[13px] ${MUTED}`}>
+                  Best for: <strong className={INK}>{c.bestFor}</strong> · {c.expiry}
                 </p>
               </div>
-            ) : null}
-          </div>
-        </div>
-      </header>
-
-      {/* ── The short answer ───────────────────────────────────────────── */}
-      <section aria-labelledby="takeaways" className="mx-auto max-w-6xl px-4 pt-14">
-        <h2 id="takeaways" className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-          The short answer
-        </h2>
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            carryout && {
-              icon: Store,
-              value: `${carryout.savingPct}%`,
-              label: 'off a large pizza on the carryout deal — the best single saving',
-            },
-            mixMatch && {
-              icon: Users,
-              value: money(mixMatch.saving),
-              label: 'off a pasta and a sandwich on Mix & Match — and it works for delivery',
-            },
-            combo && {
-              icon: ShoppingBasket,
-              value: money(combo.perPerson),
-              label: 'a head on the $19.99 Perfect Combo, for four people',
-            },
-            {
-              icon: Ticket,
-              value: String(coupons.length),
-              label: `${BRAND.name} deals we could confirm, explained`,
-            },
-          ]
-            .filter((t): t is { icon: typeof Store; value: string; label: string } => Boolean(t))
-            .map((t) => (
-              <li
-                key={t.label}
-                className="flex gap-4 rounded-card border border-line bg-surface p-5 transition-colors hover:border-navy"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-soft text-navy">
-                  <t.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block text-[1.75rem] font-black leading-none tabular-nums text-brand">
-                    {t.value}
-                  </span>
-                  <span className="mt-2 block text-[14px] leading-snug text-ink-muted">{t.label}</span>
-                </span>
-              </li>
-            ))}
-        </ul>
-        <p className="mt-4 flex gap-2.5 rounded-card bg-navy-soft px-4 py-3 text-[14px] leading-relaxed text-navy-dark">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            <strong>Looking for a live code?</strong> Only your own store’s deals page is
-            reliable — stores opt into promotions individually.{' '}
-            <a href="#find-codes" className="font-bold underline underline-offset-2">
-              Here’s where to look
-            </a>
-          </span>
-        </p>
-      </section>
-
-      {/* ── On this page ───────────────────────────────────────────────── */}
-      <nav aria-label="On this page" className="mx-auto max-w-6xl px-4 pt-8">
-        <div className="flex flex-wrap items-center gap-1 rounded-card border border-line bg-surface-alt p-1.5 sm:rounded-full">
-          <span className="hidden shrink-0 pl-3 pr-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted sm:inline">
-            Jump to
-          </span>
-          {JUMP_LINKS.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:bg-surface hover:text-navy"
-            >
-              {l.label}
-            </a>
+            </article>
           ))}
         </div>
-      </nav>
-
-      {/* ── Best deal by situation ─────────────────────────────────────── */}
-      <section aria-labelledby="best-deal" className="mx-auto max-w-6xl px-4 py-14">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-          Quick picker
-        </p>
-        <h2 id="best-deal" className={`mt-2 ${SECTION_HEADING}`}>
-          Which {BRAND.name} deal should you use?
-        </h2>
-        <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-ink-muted">
-          Match the deal to the order, not the other way round. Find the card that
-          describes tonight’s order.
-        </p>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {BEST_BY_SITUATION.map((row, i) => {
-            const c = coupons.find((x) => x.id === row.couponId);
-            if (!c) return null;
-            return (
-              <li key={row.couponId}>
-                <a
-                  href={`#${c.id}`}
-                  className={`group flex h-full flex-col rounded-card border p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-navy/10 ${
-                    i === 0 ? 'border-brand/40 bg-brand-soft/50' : 'border-line bg-surface hover:border-navy'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white">
-                      <row.icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-[1.6rem] font-black leading-none tabular-nums text-brand">
-                      {c.discount}
-                    </span>
-                  </div>
-                  <p className="mt-4 text-[12px] font-bold uppercase tracking-wide text-ink-muted">
-                    {row.situation}
-                  </p>
-                  <h3 className="mt-1 text-[18px] font-extrabold leading-snug text-ink group-hover:text-navy">
-                    {c.title.split(':')[0].split(',')[0]}
-                  </h3>
-                  <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-muted">{row.why}</p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-navy">
-                    How it works
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
       </section>
 
-      {/* ── Worked savings ─────────────────────────────────────────────── */}
-      <section aria-labelledby="deal-math" className="border-y border-line bg-surface-alt">
-        <div className="mx-auto max-w-6xl px-4 py-14">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-                <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
-                Our analysis
-              </p>
-              <h2 id="deal-math" className={`mt-2 ${SECTION_HEADING}`}>
-                What each {BRAND.name} deal really saves
-              </h2>
-              <p className="mt-3 text-[16px] leading-relaxed text-ink-muted">
-                We built the same basket twice — once at menu price, once on the deal —
-                using the {PRICE_ADJ.toLowerCase()} prices on this site. Every item links to its
-                own price page so you can check the working.
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-6 text-[12px] font-semibold text-ink-muted md:hidden">
-            Swipe the table sideways to see every column →
-          </p>
-          <div className="table-scroll mt-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm md:mt-6">
-            <table className="w-full min-w-[46rem] text-[15px]">
-              <caption className="sr-only">
-                Menu price versus deal price for each {BRAND.name} deal type
-              </caption>
-              <thead>
-                <tr className="bg-navy text-left text-[11px] uppercase tracking-wide text-white">
-                  <th scope="col" className="px-4 py-3.5 font-bold">Deal</th>
-                  <th scope="col" className="px-4 py-3.5 font-bold">What’s in the basket</th>
-                  <th scope="col" className="px-3 py-3.5 text-right font-bold">Menu price</th>
-                  <th scope="col" className="px-3 py-3.5 text-right font-bold">Deal price (reported)</th>
-                  <th scope="col" className="px-3 py-3.5 text-right font-bold">You save</th>
-                  <th scope="col" className="px-4 py-3.5 text-right font-bold">Per person</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {DEAL_VALUES.map((d) => (
-                  <tr key={d.coupon.id} className="align-top transition-colors hover:bg-surface-alt">
-                    <th scope="row" className="px-4 py-4 text-left font-semibold text-ink">
-                      <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-navy">
-                        {d.coupon.type}
-                      </span>
-                      <a href={`#${d.coupon.id}`} className="hover:text-navy hover:underline">
-                        {d.coupon.title.split(':')[0].split(',')[0]}
-                      </a>
-                      {d.note ? (
-                        <span className="mt-1 block text-[12px] font-normal leading-snug text-ink-muted">
-                          {d.note}
-                        </span>
-                      ) : null}
-                    </th>
-                    <td className="px-4 py-4 text-[14px] leading-snug text-ink-muted">
+      {/* ── What each deal saves ───────────────────────────────────────── */}
+      <section aria-labelledby="savings" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="savings"
+          title="What each deal takes off"
+          sub={`The same food at menu price and on the deal. Menu prices from ${PRICE_SOURCE.storeShort} on ${checkedDate}.`}
+        />
+        <div className={`relative mx-auto mt-10 max-w-5xl overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[40rem] text-left text-[14.5px]">
+            <caption className="sr-only">Menu price against deal price for each {BRAND.name} deal</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className={TH}>Deal and basket</th>
+                <th scope="col" className={THR}>Menu price</th>
+                <th scope="col" className={THR}>Deal price</th>
+                <th scope="col" className={THR}>You save</th>
+                <th scope="col" className={THR}>Per person</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {DEAL_VALUES.map((d) => (
+                <tr key={d.coupon.id} className="align-top">
+                  <th scope="row" className="px-4 py-4 font-normal">
+                    <span className={`block font-bold ${INK}`}>{d.coupon.title.split(':')[0]}</span>
+                    <span className={`mt-1 block text-[13px] ${MUTED}`}>
                       {d.lines.map((l, i) => (
                         <span key={`${l.slug}-${l.size}`}>
                           {i > 0 ? ', ' : ''}
-                          {l.qty > 1 ? `${l.qty}× ` : ''}
-                          <Link href={`/menus-prices/${l.slug}`} className="text-navy hover:underline">
-                            {['Small', 'Medium', 'Large', 'Extra Large'].includes(l.size)
-                              ? `${l.size} ${l.title}`
-                              : l.title}
+                          {l.qty > 1 ? `${l.qty} × ` : ''}
+                          <Link href={`/menus-prices/${l.slug}`} className="hover:text-navy hover:underline">
+                            {['Small', 'Medium', 'Large', 'Extra Large'].includes(l.size) ? `${l.size} ${l.title}` : l.title}
                           </Link>
                         </span>
                       ))}
-                    </td>
-                    <td className="px-3 py-4 text-right text-ink-muted">
-                      <PriceTag price={d.menuPrice} verified={d.menuVerified} className="line-through decoration-ink-muted/50" />
-                    </td>
-                    <td className="px-3 py-4 text-right font-bold tabular-nums text-ink">
-                      {money(d.dealPrice)}
-                    </td>
-                    <td className="px-3 py-4 text-right">
-                      <span className="inline-flex flex-col items-end rounded-md bg-brand-soft px-2.5 py-1">
-                        <span className="font-extrabold tabular-nums text-brand-dark">
-                          {money(d.saving)}
-                        </span>
-                        <span className="text-[11px] font-bold text-brand-dark">{d.savingPct}% off</span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-4 text-right tabular-nums text-ink">
-                      {money(d.perPerson)}
-                      <span className="block text-[12px] text-ink-muted">feeds {d.feeds}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="flex gap-4 rounded-card border border-line bg-surface p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-soft text-navy">
-                <Store className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-[16px] font-extrabold text-ink">Pizza or wings on the carryout deal?</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
-                  The same $7.99 saves {carryout ? money(carryout.saving) : '$6.00'} on a large
-                  pizza but only $3.00 on 8 wings ($10.99 at the store we checked). If you
-                  want both, put the pizza on the deal and pay menu price for the wings.
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-4 rounded-card border border-line bg-surface p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-soft text-navy">
-                <Star className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-[16px] font-extrabold text-ink">Put the dearest item in the slot</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
-                  A flat-price deal charges the same for every qualifying item, so use it on
-                  the dearer ones. On Mix & Match a sandwich ($8.99) saves more than a pasta
-                  ($8.49); 16 Bread Bites already cost $5.99 on the menu, so they are cheaper
-                  outside the deal.
-                </p>
-              </div>
-            </div>
-          </div>
-          <PriceNote className="mt-5" />
+                    </span>
+                  </th>
+                  <td className="px-3 py-4 text-right">
+                    <PriceTag price={d.menuPrice} verified={d.menuVerified} />
+                  </td>
+                  <td className={`px-3 py-4 text-right font-bold tabular-nums ${INK}`}>{usd(d.dealPrice)}</td>
+                  <td className="px-3 py-4 text-right">
+                    <span className="font-extrabold tabular-nums text-brand">{usd(d.saving)}</span>
+                    <span className={`block text-[12.5px] ${MUTED}`}>{d.savingPct}% off</span>
+                  </td>
+                  <td className="px-3 py-4 text-right tabular-nums">
+                    {usd(d.perPerson)}
+                    <span className={`block text-[12.5px] ${MUTED}`}>feeds {d.feeds}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
-
-      {/* ── All deal types ─────────────────────────────────────────────── */}
-      <section aria-labelledby="deal-types" className="mx-auto max-w-6xl px-4 py-14">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-          Every offer type
-        </p>
-        <h2 id="deal-types" className={`mt-2 ${SECTION_HEADING}`}>
-          The {coupons.length} {BRAND.name} deals worth knowing
-        </h2>
-        <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-ink-muted">
-          These are the Domino’s US deals we could confirm in November 2026, from the
-          wording on Domino’s deals page and two regularly updated deal roundups. We have
-          not tested the deal prices at a checkout, and your store may charge more or run
-          others.
-        </p>
-        <div className="mt-5 flex gap-3 rounded-card border border-navy/25 bg-navy-soft p-4">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-navy-dark" aria-hidden="true" />
-          <p className="text-[14px] leading-relaxed text-navy-dark">
-            <strong>No fake codes here.</strong> Live codes differ by store and change
-            constantly, so we don’t list any. {SITE_NAME} is an independent guide, not{' '}
-            {BRAND.name} — see{' '}
-            <a href="#find-codes" className="font-semibold underline underline-offset-2">
-              how to find the codes running at your store
-            </a>
-            .
+        <div className={`mx-auto mt-6 max-w-3xl space-y-4 text-[15.5px] leading-[1.75] ${BODY}`}>
+          <p>
+            The carryout large saves the most in percentage terms, at least{' '}
+            {carryout ? `${carryout.savingPct}%` : '43%'}, and the real figure is higher because our menu price is for a
+            cheese pizza with no topping. The same $7.99 on 8 wings saves only{' '}
+            {WINGS ? usd(WINGS.price - CARRYOUT) : '$3.00'}, so if you want both, put the pizza on the deal.
+          </p>
+          <p>
+            Our Perfect Combo figure leaves out the Cinnamon Twists and the toppings, which we have not priced, so{' '}
+            {combo ? usd(combo.saving) : 'the saving'} is the lowest the saving could be. ✓ marks a price we checked; other
+            menu prices are our estimates.
           </p>
         </div>
-        <div className="mt-8">
-          <CouponsClient coupons={coupons} savings={SAVINGS} />
+      </section>
+
+      {/* ── Pizza per dollar ───────────────────────────────────────────── */}
+      <section aria-labelledby="per-dollar" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="per-dollar"
+          title="How much pizza a dollar buys"
+          sub="Price alone hides the size. This is the area of pizza you get for each dollar, deal against menu."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl items-start gap-8 lg:grid-cols-[1.2fr_1fr]">
+          <ul className="space-y-3">
+            {PER_DOLLAR.map((r) => {
+              const v = perDollar(r);
+              const width = Math.round((v / CARRY_PD) * 100);
+              return (
+                <li key={`${r.label}-${r.detail}`} className={`${EDGE} ${r.deal ? GRAY : WHITE} px-4 py-3.5`}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-[14.5px]">
+                      <span className={`font-bold ${INK}`}>{r.label}</span>
+                      <span className={MUTED}> · {r.detail}</span>
+                    </p>
+                    <p className="shrink-0 text-[14.5px] font-extrabold tabular-nums text-brand">{v.toFixed(1)} sq in</p>
+                  </div>
+                  <div className="mt-2 h-2.5 bg-[#E5E7EB]" aria-hidden="true">
+                    <div className={r.deal ? 'h-full bg-navy' : 'h-full bg-[#9CA3AF]'} style={{ width: `${width}%` }} />
+                  </div>
+                  <p className={`mt-1.5 text-[12.5px] ${MUTED}`}>
+                    {r.deal ? usd(r.price) : <PriceTag price={r.price} verified={r.verified} />} for {Math.round(r.area)} square inches
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className={`space-y-4 text-[15.5px] leading-[1.75] ${BODY}`}>
+            <p className={`${EDGE} border-t-4 border-t-brand ${GRAY} px-5 py-5 text-center`}>
+              <span className="block font-heading text-[2.6rem] font-extrabold leading-none text-brand">{MORE_PCT}%</span>
+              <span className={`mt-2 block text-[14px] ${BODY}`}>
+                more pizza per dollar on the carryout deal than on a large at menu price
+              </span>
+            </p>
+            <p>
+              A 14-inch large is {Math.round(SQ_LARGE)} square inches. At $7.99 that is {CARRY_PD.toFixed(1)} square inches
+              for every dollar, the best value on the menu by a clear margin.
+            </p>
+            <p>
+              The Perfect Combo looks weaker on this measure because part of the $19.99 pays for two sides. Two mediums
+              also give less pizza than two larges: {Math.round(SQ_MEDIUM * 2)} square inches against{' '}
+              {Math.round(SQ_LARGE * 2)}.
+            </p>
+            <p>
+              Away from deals, the extra large gives the most per dollar. Our{' '}
+              <Link href="/posts/large-vs-medium-pizza-value" className={LINK}>
+                size value guide
+              </Link>{' '}
+              covers why.
+            </p>
+          </div>
         </div>
       </section>
 
-      <AdSlot slotId="coupons-mid" className="pb-6" />
+      {/* ── Group planner ──────────────────────────────────────────────── */}
+      <section aria-labelledby="groups" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="groups"
+          title="The cheapest order for your group"
+          sub="We assume a large feeds about three people and a medium about two. Totals are before tax, delivery fee and tip."
+        />
+        <div className={`relative mx-auto mt-10 max-w-5xl overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[44rem] text-left text-[14.5px]">
+            <caption className="sr-only">Cheapest {BRAND.name} order by group size, picked up or delivered</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className={TH}>People</th>
+                <th scope="col" className={TH}>If you pick up</th>
+                <th scope="col" className={TH}>If it is delivered</th>
+                <th scope="col" className={THR}>No deal</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {GROUPS.map((p) => {
+                const a = pickedUp(p);
+                const b = delivered(p);
+                return (
+                  <tr key={p} className="align-top">
+                    <th scope="row" className={`px-4 py-3.5 font-extrabold ${INK}`}>{p}</th>
+                    <td className="px-4 py-3.5">
+                      <span className="font-extrabold tabular-nums text-brand">{usd(a.total)}</span>
+                      <span className={`block text-[13px] ${MUTED}`}>{a.text}</span>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span className={`font-extrabold tabular-nums ${INK}`}>{usd(b.total)}</span>
+                      <span className={`block text-[13px] ${MUTED}`}>{b.text}</span>
+                    </td>
+                    <td className={`px-3 py-3.5 text-right tabular-nums ${MUTED}`}>{usd(atMenu(p))}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className={`mx-auto mt-6 max-w-3xl space-y-4 text-[15.5px] leading-[1.75] ${BODY}`}>
+          <p>
+            Picking up wins at every group size, and the gap grows with the group: for eight people it is{' '}
+            {usd(delivered(8).total - pickedUp(8).total)} before the delivery fee and tip, which add more on top. The
+            no-deal column is large cheese pizzas at the {LARGE ? usd(LARGE.price) : '$13.99'} menu price we checked.
+          </p>
+          <p>
+            Where does the Perfect Combo fit? For four people it costs {usd(COMBO - MIX * 2)} more than two Mix {'&'} Match
+            mediums, and that buys 16 Bread Bites ({BITES ? usd(BITES.price) : '$5.99'} on the menu) plus the Cinnamon
+            Twists. If you want the sides anyway, the combo is the better buy. If you only want pizza, it is not.
+          </p>
+          <p className={`${EDGE} ${WHITE} px-5 py-4`}>
+            <strong className={INK}>Before you rely on the pick-up column:</strong> it assumes your store lets you use the
+            carryout deal on more than one pizza. The Krazy Coupon Lady lists it as $7.99 each, but stores can set limits,
+            so add the second pizza and check the total. For a bigger party, our{' '}
+            <Link href="/posts/group-ordering-pizza-for-a-party" className={LINK}>
+              group ordering guide
+            </Link>{' '}
+            helps with quantities.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Mix & Match slots ──────────────────────────────────────────── */}
+      <section aria-labelledby="slots" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="slots"
+          title="What to put in a Mix & Match slot"
+          sub="Every slot costs $6.99, so the saving depends on what the item costs on the menu."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {SLOTS.map((s, i) => {
+            const price = slotPrice(s);
+            const save = price - MIX;
+            const loss = save < 0;
+            return (
+              <Link
+                key={s.item}
+                href={s.href}
+                className={`flex flex-col ${EDGE} ${i === 0 ? 'border-t-4 border-t-brand' : ''} ${loss ? WHITE : GRAY} px-4 py-5 text-center transition-colors hover:border-navy`}
+              >
+                <p className={`text-[12px] font-bold uppercase tracking-[0.1em] ${loss ? MUTED : i === 0 ? 'text-brand' : MUTED}`}>
+                  {loss ? 'Skip' : i === 0 ? 'Best slot' : 'Small saving'}
+                </p>
+                <h3 className={`mt-2 text-[15px] font-extrabold uppercase leading-snug ${INK}`}>{s.item}</h3>
+                <p className={`mt-3 font-heading text-[1.8rem] font-extrabold leading-none ${loss ? MUTED : 'text-brand'}`}>
+                  {loss ? `+${usd(-save)}` : usd(save)}
+                </p>
+                <p className={`mt-2 text-[13px] ${MUTED}`}>
+                  {loss ? 'dearer on the deal' : 'saved'} · menu{' '}
+                  {s.size ? <PriceTag price={s.size.price} verified={s.size.verified} /> : `${usd(price)} est.`}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+        <p className={`mx-auto mt-6 max-w-3xl text-center text-[15.5px] leading-[1.75] ${BODY}`}>
+          A medium 2-topping pizza is the only slot that saves real money. Two of them cost {usd(MIX * 2)} on the deal
+          against about {usd(REWARD_VALUE_EST * 2)} by our estimate. Sandwiches, pasta and cheesy bread save a dollar or
+          two each. Our{' '}
+          <Link href="/posts/mix-and-match-deal-explained" className={LINK}>
+            Mix {'&'} Match guide
+          </Link>{' '}
+          works through more combinations.
+        </p>
+      </section>
+
+      {/* ── Points on top ──────────────────────────────────────────────── */}
+      <section aria-labelledby="points" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="points"
+          title="What a deal really costs once points are counted"
+          sub="Every signed-in order of $5 or more earns 10 Rewards points, deal orders included."
+        />
+        <div className={`relative mx-auto mt-10 max-w-4xl overflow-x-auto ${EDGE} ${WHITE}`}>
+          <table className="w-full min-w-[34rem] text-left text-[14.5px]">
+            <caption className="sr-only">Deal prices after the value of the Rewards points they earn</caption>
+            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
+              <tr>
+                <th scope="col" className={TH}>Deal</th>
+                <th scope="col" className={THR}>Price</th>
+                <th scope="col" className={THR}>Points spent on Bread Bites</th>
+                <th scope="col" className={THR}>Points saved for a pizza</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
+              {AFTER_POINTS.map((r) => (
+                <tr key={r.deal}>
+                  <th scope="row" className={`px-4 py-3.5 font-semibold ${INK}`}>{r.deal}</th>
+                  <td className="px-3 py-3.5 text-right tabular-nums">{usd(r.price)}</td>
+                  <td className="px-3 py-3.5 text-right font-extrabold tabular-nums text-brand">{usd(r.price - BEST_CENTS * 10)}</td>
+                  <td className={`px-3 py-3.5 text-right font-bold tabular-nums ${INK}`}>{usd(r.price - PIZZA_CENTS * 10)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`mx-auto mt-6 max-w-3xl text-center text-[15.5px] leading-[1.75] ${BODY}`}>
+          10 points are worth about {usd(BEST_CENTS * 10)} if you spend them on 16 Bread Bites (20 points,{' '}
+          {BITES ? usd(BITES.price) : '$5.99'} at the store we checked) and about {usd(PIZZA_CENTS * 10)} if you save for a
+          medium pizza at our estimate. That makes the smallest deal order the best at earning points, since it earns the
+          same 10 points as a $40 order. Only one order a day earns points.{' '}
+          <Link href="/rewards" className={LINK}>
+            How each reward is priced
+          </Link>
+        </p>
+      </section>
+
+      {/* ── Where sources disagree ─────────────────────────────────────── */}
+      <section aria-labelledby="disagree" className={`${WHITE} ${BAND}`}>
+        <SectionHead
+          id="disagree"
+          title="Where the deal reports disagree"
+          sub="Deal roundups do not always match. Here is each conflict we found and the figure we used."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">
+          {CONFLICTS.map((c, i) => (
+            <div key={c.question} className={`flex flex-col ${EDGE} ${GRAY}`}>
+              <div className="flex items-center gap-3 border-b border-[#E5E7EB] px-5 py-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-navy font-heading text-[14px] font-extrabold text-white">
+                  {i + 1}
+                </span>
+                <h3 className={`text-[15px] font-extrabold uppercase leading-snug ${INK}`}>{c.question}</h3>
+              </div>
+              <ul className={`flex-1 space-y-2 px-5 py-4 text-[14.5px] leading-relaxed ${BODY}`}>
+                {c.claims.map((cl) => (
+                  <li key={cl} className="flex gap-2.5">
+                    <span className="mt-[9px] h-1.5 w-1.5 shrink-0 bg-brand" aria-hidden="true" />
+                    {cl}
+                  </li>
+                ))}
+              </ul>
+              <p className={`border-t border-[#E5E7EB] ${WHITE} px-5 py-3.5 text-[14px] leading-relaxed ${BODY}`}>
+                <strong className="text-navy-dark">What we used:</strong> {c.our}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <AdSlot slotId="coupons-mid" className="bg-[#F9FAFB] py-4" />
 
       {/* ── Finding codes that work ────────────────────────────────────── */}
-      <section aria-labelledby="find-codes" className="border-t border-line bg-surface-alt">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-              <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              Live codes
-            </p>
-            <h2 id="find-codes" className={`mt-2 ${SECTION_HEADING}`}>
-              How to find {BRAND.name} coupon codes that actually work
-            </h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-ink-muted">
-              Codes on coupon sites are often expired or tied to someone else’s account.
-              These five places are where working offers actually turn up, in the order
-              worth checking.
-            </p>
+      <section aria-labelledby="codes" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="codes"
+          title="Where working codes turn up"
+          sub="Codes on coupon sites are mostly expired or tied to someone else’s account. These five places are worth checking, in this order."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1fr_1.3fr]">
+          <div className={`relative min-h-[280px] overflow-hidden ${EDGE}`}>
+            <Image
+              src="/images/coupons-hero.jpg"
+              alt="Coupons, percentage-off tags and a gift card on a table of pizza sides"
+              fill
+              sizes="(max-width: 1024px) 100vw, 440px"
+              className="object-cover"
+            />
           </div>
-          <ol className="relative space-y-5 before:absolute before:bottom-6 before:left-[19px] before:top-6 before:w-0.5 before:bg-line">
-            {[
-              {
-                icon: Store,
-                t: 'Your store’s deals page',
-                b: `Enter your address on ${BRAND.officialAppNote}, then open Deals. This is the only complete list for your store — franchisees opt into promotions one by one, so a national ad means nothing if your store isn’t on it.`,
-                link: { href: '/posts/dominos-happy-hour', label: `Is there a ${BRAND.name} happy hour?` },
-              },
-              {
-                icon: ShoppingBasket,
-                t: 'Switch to carryout before you look',
-                b: 'Carryout-only offers don’t appear in delivery mode. Toggle it first, then browse the deals again — the cheapest prices are often hiding there.',
-              },
-              {
-                icon: Mail,
-                t: 'Email and text sign-ups',
-                b: 'Targeted codes are sent to subscribers and are usually single-use. They’re the main reason a code from a friend fails for you.',
-              },
-              {
-                icon: Gift,
-                t: 'The rewards program',
-                b: 'Points come from signed-in orders of $5 or more, carryout included. Check in the app whether a reward can go into the same order as a deal.',
-                link: { href: '/rewards', label: 'How the rewards points work' },
-              },
-              {
-                icon: ListChecks,
-                t: 'Check the qualifying list before checkout',
-                b: 'If a deal won’t apply, one item in your basket is outside its list. Swap it and watch the total update.',
-                link: { href: '/posts/pizza-coupon-codes-explained', label: 'Why your code didn’t work' },
-              },
-            ].map((step, i) => (
-              <li key={step.t} className="relative flex gap-4">
-                <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-white ring-4 ring-surface-alt">
-                  <step.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+          <ol className="space-y-3">
+            {CODE_STEPS.map((s, i) => (
+              <li key={s.title} className={`flex gap-4 ${EDGE} ${WHITE} p-4`}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-navy/25 bg-navy-soft text-navy">
+                  <s.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <div className="flex-1 rounded-card border border-line bg-surface p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand">Step {i + 1}</p>
-                  <h3 className="mt-0.5 text-[16px] font-extrabold text-ink">{step.t}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">{step.b}</p>
-                  {step.link ? (
-                    <Link
-                      href={step.link.href}
-                      className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-bold text-navy hover:text-brand"
-                    >
-                      {step.link.label}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  ) : null}
+                <div>
+                  <h3 className={`text-[15px] font-extrabold uppercase tracking-[0.02em] ${INK}`}>
+                    {i + 1}. {s.title}
+                  </h3>
+                  <p className={`mt-1 text-[14.5px] leading-relaxed ${BODY}`}>{s.body}</p>
                 </div>
               </li>
             ))}
           </ol>
         </div>
+        <p className={`mx-auto mt-6 max-w-3xl text-center text-[15px] leading-relaxed ${BODY}`}>
+          Still not applying? Our guide to{' '}
+          <Link href="/posts/pizza-coupon-codes-explained" className={LINK}>
+            why coupon codes fail
+          </Link>{' '}
+          goes through each cause. We found no US{' '}
+          <Link href="/posts/dominos-happy-hour" className={LINK}>
+            happy hour
+          </Link>
+          , so the time of day does not change the price.
+        </p>
       </section>
 
-      {/* ── Spotting a bad deal ────────────────────────────────────────── */}
-      <section aria-labelledby="how-to-read" className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-4 py-14">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
-            <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
-            Watch out
-          </p>
-          <h2 id="how-to-read" className={`mt-2 ${SECTION_HEADING}`}>
-            How to tell a good deal from a bad one
-          </h2>
-          <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-ink-muted">
-            Four warning signs to check before you trust a headline price.
-          </p>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            {[
-              {
-                t: 'The qualifying item list is narrow',
-                b: (
-                  <>
-                    A bundle that accepts only two-topping medium pizzas and plain bread bites
-                    is a much smaller discount than one that accepts anything on the menu.
-                    Read the list before you read the headline number — the headline is chosen
-                    by a marketing team, the list is where the actual offer lives.
-                  </>
-                ),
-              },
-              {
-                t: 'Upgrades can cost extra inside it',
-                b: (
-                  <>
-                    Bundle prices are usually built around a plain pizza. Extra toppings,
-                    a specialty pizza or a premium crust can add a charge that appears only
-                    once you are choosing — watch the total, not the tile.
-                  </>
-                ),
-              },
-              {
-                t: 'It is delivery-only and the fee is not included',
-                b: (
-                  <>
-                    A ten-dollar large pizza delivered is not a ten-dollar large pizza. Judge
-                    every offer on the checkout total rather than the tile price — our{' '}
-                    <Link
-                      href="/posts/carryout-vs-delivery-which-is-cheaper"
-                      className="font-semibold text-navy underline underline-offset-2 hover:text-brand"
-                    >
-                      carryout vs delivery breakdown
-                    </Link>{' '}
-                    shows where the gap comes from.
-                  </>
-                ),
-              },
-              {
-                t: 'It requires a minimum you would not otherwise hit',
-                b: (
-                  <>
-                    Spending eight extra dollars to unlock a five-dollar discount is not a
-                    saving, however the interface presents it.
-                  </>
-                ),
-              },
-            ].map((w, i) => (
-              <li key={w.t} className="flex gap-4 rounded-card border border-line bg-surface p-5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[15px] font-black text-brand-dark">
-                  {i + 1}
+      {/* ── Warning signs ──────────────────────────────────────────────── */}
+      <section aria-labelledby="warnings" className={`${WHITE} ${BAND}`}>
+        <SectionHead id="warnings" title="Four signs a deal is not saving you money" />
+        <ol className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-2">
+          {WARNINGS.map((w, i) => (
+            <li key={w.title} className={`flex gap-4 ${EDGE} ${GRAY} p-5`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-brand font-heading text-[15px] font-extrabold text-white">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className={`text-[16px] font-bold ${INK}`}>{w.title}</h3>
+                <p className={`mt-1.5 text-[15px] leading-relaxed ${BODY}`}>{w.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className={`mx-auto mt-6 max-w-3xl ${EDGE} ${GRAY} px-5 py-4 text-center text-[15px] leading-relaxed ${BODY}`}>
+          <strong className={INK}>The 90-second check:</strong> build the basket on the deal, note the total, then build
+          the same food at menu price or on another deal. Keep the cheaper one.
+        </p>
+      </section>
+
+      {/* ── Sources ────────────────────────────────────────────────────── */}
+      <section aria-labelledby="sources" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="sources"
+          title="Where these figures come from"
+          sub="Menu prices are from our own store check. Deal prices are reported, not tested at a checkout."
+        />
+        <SourceTable
+          rows={[
+            { figure: 'Carryout deal', value: usd(CARRYOUT), source: 'Reported' },
+            { figure: 'Mix & Match, per item', value: usd(MIX), source: 'Reported' },
+            { figure: 'Perfect Combo', value: usd(COMBO), source: 'Reported' },
+            ...(LARGE ? [{ figure: 'Large cheese pizza', value: usd(LARGE.price), source: 'Checked' as const }] : []),
+            ...(WINGS ? [{ figure: '8-piece wings', value: usd(WINGS.price), source: 'Checked' as const }] : []),
+            ...(BITES ? [{ figure: '16-piece Bread Bites', value: usd(BITES.price), source: 'Checked' as const }] : []),
+            ...(SANDWICH ? [{ figure: 'Oven-baked sandwich', value: usd(SANDWICH.price), source: 'Checked' as const }] : []),
+            ...(MEDIUM ? [{ figure: 'Medium cheese pizza', value: usd(MEDIUM.price), source: 'Estimate' as const }] : []),
+            { figure: 'Medium 2-topping pizza', value: usd(REWARD_VALUE_EST), source: 'Estimate' },
+            { figure: 'Pizza sizes', value: '12, 14 and 16 inches', source: 'Published' },
+          ]}
+        />
+        <p className={`mx-auto mt-5 max-w-3xl text-[14px] leading-relaxed ${MUTED}`}>
+          Reported: Domino’s deals page wording as shown in search results,{' '}
+          <a href="https://thekrazycouponlady.com/tips/store-hacks/dominos-pizza-deals" className={LINK} rel="noopener" target="_blank">
+            The Krazy Coupon Lady
+          </a>{' '}
+          (updated November 1, 2026) and{' '}
+          <a href="https://www.eatdrinkdeals.com/dominos-pizza-coupons-specials-2/" className={LINK} rel="noopener" target="_blank">
+            EatDrinkDeals
+          </a>{' '}
+          (October 9, 2026). The conflicting figures come from GrabOn, Savings.com and CouponCabin. Checked: {PRICE_SOURCE.store}, {checkedDate}, before tax. Square inches are worked out from the
+          published diameters.
+        </p>
+        <div className="mx-auto mt-10 max-w-3xl">
+          <h3 className={`text-[16px] font-extrabold uppercase tracking-[0.03em] ${INK}`}>What we could not confirm</h3>
+          <NotChecked
+            items={[
+              'Whether your store lets you use the carryout deal on more than one pizza in an order.',
+              'Which items your store adds to or leaves out of Mix & Match beyond the list Domino’s publishes.',
+              'The price of the Cinnamon Twists and of extra toppings, so two savings are minimums.',
+              'When the next $9.99 any-pizza sale will run. The Krazy Coupon Lady says it happens a few times a year.',
+            ]}
+          />
+        </div>
+      </section>
+
+      <FaqList id="faq" title="Coupons and deals questions" faqs={FAQS} tone="white" />
+
+      {/* ── Keep reading ───────────────────────────────────────────────── */}
+      <section aria-labelledby="related" className={`${GRAY} ${BAND}`}>
+        <SectionHead id="related" title="Keep reading" />
+        <ul className="mx-auto mt-9 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {RELATED.map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className={`group flex h-full flex-col ${EDGE} ${WHITE} p-5 transition-colors hover:border-navy`}>
+                <h3 className={`text-[15px] font-extrabold uppercase ${INK} group-hover:text-navy`}>{r.title}</h3>
+                <p className={`mt-1.5 flex-1 text-[14px] leading-relaxed ${BODY}`}>{r.text}</p>
+                <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.06em] text-brand">
+                  Read
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <div>
-                  <h3 className="text-[16px] font-extrabold text-ink">{w.t}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">{w.b}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-6 flex flex-col gap-4 rounded-card bg-navy p-6 text-white sm:flex-row sm:items-center sm:p-7">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <Repeat className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-[18px] font-extrabold">The habit that beats all of this</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-white/85">
-                Build your basket, note the total, then rebuild the same food under a
-                different offer structure and note that total too. It takes about ninety
-                seconds and can turn up a few dollars.
-              </p>
-            </div>
-          </div>
-        </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ── Related guides ─────────────────────────────────────────────── */}
-      {relatedPosts.length ? (
-        <section aria-labelledby="related" className="border-t border-line bg-surface-alt">
-          <div className="mx-auto max-w-6xl px-4 py-14">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="related" className={SECTION_HEADING}>
-                Keep reading
-              </h2>
-              <Link
-                href="/menus-prices"
-                className="inline-flex items-center gap-2 rounded-md border border-navy px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-navy hover:text-white"
-              >
-                Full {BRAND.name} menu prices
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedPosts.map((post) => (
-                <PostCard key={post.slug} post={post} />
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* ── FAQ ────────────────────────────────────────────────────────── */}
-      <section aria-labelledby="faq" className="border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1fr_1.7fr]">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">Questions</p>
-            <h2 id="faq" className={`mt-2 ${SECTION_HEADING}`}>
-              {BRAND.name} coupons: frequently asked questions
-            </h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-ink-muted">
-              The questions people ask most about {BRAND.name} deals and codes, answered
-              with the numbers from this page.
-            </p>
-            <div className="mt-6 rounded-card border border-line bg-surface-alt p-5">
-              <p className="text-[15px] font-extrabold text-ink">Seen a different price?</p>
-              <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">
-                If your store charges something different, tell us — real prices from
-                readers are the most useful thing you can send.
-              </p>
-              <Link
-                href="/contact"
-                className="mt-3 inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-navy-dark"
-              >
-                Tell us
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-          <FaqAccordion faqs={COUPON_FAQS} headingId="coupon-faq" className="" labelledBy="faq" />
-        </div>
-      </section>
-    </>
+      <CtaBand />
+    </MontserratScope>
   );
 }

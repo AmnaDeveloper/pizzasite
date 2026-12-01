@@ -34,7 +34,7 @@ export const coupons: Coupon[] = [
     discount: '$6.99 each',
     title: 'Mix & Match: two or more items at $6.99 each',
     desc:
-      'Pick two or more items from the qualifying list (a medium 2-topping pizza, pasta, an oven-baked sandwich, Stuffed Cheesy Bread and more) and each one costs $6.99. Some locations charge more. Reported to work for delivery and carryout at participating stores.',
+      'Pick two or more items from the qualifying list (a medium 2-topping pizza, pasta, an oven-baked sandwich, Stuffed Cheesy Bread and more) and each one costs $6.99. Some locations charge more. Reported to work for delivery and carryout at participating stores. Since November 16, 2026, medium specialty pizzas are $9.99 each on the same deal.',
     expiry: 'Reported as running in November 2026',
     tags: ['bundle', 'two items', 'delivery'],
     featured: true,

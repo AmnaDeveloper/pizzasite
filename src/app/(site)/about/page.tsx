@@ -1,25 +1,34 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Target, Scale, Wallet, RefreshCw } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import AuthorBio from '@/components/AuthorBio';
-import LastUpdated from '@/components/LastUpdated';
-import FaqAccordion from '@/components/FaqAccordion';
 import JsonLd from '@/components/JsonLd';
+import {
+  BAND,
+  BODY,
+  Byline,
+  EDGE,
+  FaqList,
+  GRAY,
+  INK,
+  LINK,
+  MUTED,
+  MontserratScope,
+  SectionHead,
+  WHITE,
+} from '@/components/menu-pages/ui';
 import { generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
 import { authors } from '@/data/authors';
-import {
-  BRAND,
-  CONTACT_EMAIL,
-  EDITORIAL_EMAIL,
-  NOT_AFFILIATED_DISCLAIMER,
-  SITE_NAME,
-} from '@/lib/site-config';
+import { getAllMenuItems, getAllPosts } from '@/lib/content';
+import { BRAND, CONTACT_EMAIL, NOT_AFFILIATED_DISCLAIMER, SITE_NAME } from '@/lib/site-config';
 import { priceSourceSentence } from '@/lib/price-source';
 import { PAGE_DATES } from '@/lib/page-dates';
+import { N as STORE_PAGES } from '@/lib/store-hours';
+import { formatLongDate } from '@/lib/utils/date';
+import verified from '../../../../data/verified-prices-2026-10-25.json';
 
-/** Day this page's content last really changed — update it with the content. */
+/** Day this page's content last really changed. Update it with the content. */
 const PAGE_UPDATED = PAGE_DATES['/about'];
 
 const CRUMBS = [
@@ -27,249 +36,258 @@ const CRUMBS = [
   { name: 'About', path: '/about' },
 ];
 
-const ABOUT_FAQS = [
+const POST_COUNT = getAllPosts().length;
+const MENU_COUNT = getAllMenuItems().length;
+
+/** The site's sections, each with the question it answers and one thing it found. */
+const PARTS = [
+  { href: '/menus-prices', name: 'Menu & prices', count: `${MENU_COUNT} item pages`, answers: 'What does each item cost, and what is in it?', found: `${verified.items.length} prices copied from a real cart, the rest labeled as estimates.` },
+  { href: '/posts', name: 'Guides', count: `${POST_COUNT} guides`, answers: 'Which way of ordering the same food costs less?', found: 'Carryout saves at least $14.99 on one large pizza, before the drive.' },
+  { href: '/coupons', name: 'Deals', count: '4 confirmed offers', answers: 'Which deals are real this month, and what does each save?', found: 'No percentage-off code we could stand behind, so we list none.' },
+  { href: '/delivery-near-me', name: 'Delivery cost', count: 'Every fee level', answers: 'What does delivery add to a real order?', found: 'The deal lost by switching to delivery is the biggest part of the gap.' },
+  { href: '/hours', name: 'Opening hours', count: `${STORE_PAGES} stores read`, answers: 'When do stores open and close, night by night?', found: 'Weeknights end at midnight at most stores; weekends an hour later.' },
+  { href: '/rewards', name: 'Rewards', count: 'Every reward priced', answers: 'What is a Rewards point actually worth?', found: 'About 30¢ spent on Bread Bites, 14¢ on pasta.' },
+  { href: '/drinks', name: 'Sides & drinks', count: '10 sides weighed', answers: 'Which side gives the most food for the money?', found: 'Stuffed Cheesy Bread: more protein per dollar than the wings.' },
+];
+
+/** What the site has done, in order. Dates are when the work went into the site. */
+const TIMELINE = [
+  ['2026-09-17', 'The site launches with menu pages and its first guides.'],
+  ['2026-10-02', 'Menu item pages rebuilt; star ratings with no real reviews behind them removed.'],
+  ['2026-10-25', `${verified.items.length} prices copied from ${BRAND.name} carryout cart for one Columbus, Ohio store.`],
+  ['2026-11-13', 'Claims we had not tested taken out across the site.'],
+  ['2026-11-27', `Every menu item page rebuilt around ${BRAND.name} Nutrition Guide.`],
+  ['2026-11-30', `${STORE_PAGES} store pages read to work out real opening hours.`],
+  ['2026-12-01', 'Every guide rewritten around its own data, and a public corrections list started.'],
+];
+
+const SOURCES = [
   {
-    question: `Are you connected to ${BRAND.name} in any way?`,
-    answer: `No. ${SITE_NAME} is independently owned and operated. We have no commercial relationship with ${BRAND.name}, we receive nothing from them, and nothing on this site is reviewed or approved by them before publication.`,
+    group: `From ${BRAND.name} itself`,
+    items: [
+      `The carryout cart, for prices (${formatLongDate(verified.checkedOn)})`,
+      'The Nutrition Guide and allergen chart (September 2025)',
+      `Store pages on pizza.dominos.com, for hours (${STORE_PAGES} read)`,
+      'Company results, earnings calls and its newsroom',
+    ],
+  },
+  {
+    group: 'Government and research',
+    items: [
+      'IRS standard mileage rate, for the cost of a drive',
+      'US Department of Labor, for tipped wages by state',
+      'Pew Research Center, for how Americans tip',
+    ],
+  },
+  {
+    group: 'Press and deal trackers',
+    items: [
+      'Restaurant Dive, QSR Magazine, Nasdaq and others, for company news',
+      'Deal roundups, for offers; marked as reported, not confirmed',
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    question: `Are you connected to ${BRAND.name}?`,
+    answer: `No. ${SITE_NAME} is independently owned. We have no commercial relationship with ${BRAND.name}, receive nothing from it, and nobody there sees a page before it goes live.`,
   },
   {
     question: 'How do you make money?',
     answer:
-      'Display advertising, served by Google. Advertisers have no input into what we publish and we do not run affiliate links or receive commission on orders, which means we have no financial reason to push you toward a larger basket.',
+      'Display advertising served by Google. We run no affiliate links and get no commission on orders, so we earn nothing more if you spend more.',
   },
   {
     question: 'Where do your prices come from?',
-    answer:
-      priceSourceSentence(),
+    answer: priceSourceSentence(),
   },
   {
-    question: 'What do you do when you get something wrong?',
+    question: 'Why only one store?',
     answer:
-      'We correct it and say so. If a figure or a claim on this site is wrong, email us and we will fix the page. We would rather be corrected than be confidently inaccurate.',
+      'Because a price we copied ourselves is worth more than fifty we did not. One store tells you the shape of the menu: which size is better value, what a deal saves. Your own store sets its own prices, so the cart is always the final word.',
+  },
+  {
+    question: 'What happens when you get something wrong?',
+    answer: `We fix the page, change its date and add the change to the corrections list on our team page. Report mistakes to ${CONTACT_EMAIL}.`,
   },
 ];
 
 export const metadata: Metadata = generatePageSEO({
-  title: `About ${SITE_NAME}`,
-  description:
-    `Who runs ${SITE_NAME}, where our pricing data comes from, how we make money, and why an ` +
-    `independent guide to ${BRAND.name} prices is worth reading.`,
+  title: `About ${SITE_NAME}: What We Cover and How`,
+  description: `What ${SITE_NAME} covers, where every number comes from, how the site is paid for, and how it has changed since it launched in September 2026.`,
   path: '/about',
-  keywords: ['about slice and save', 'independent pizza guide', 'pizza price research'],
+  keywords: ['about slice and save', 'independent dominos guide', 'dominos price research'],
 });
-
-const PRINCIPLES = [
-  {
-    icon: Scale,
-    title: 'Independent, and clearly so',
-    body: `We are not affiliated with ${BRAND.name} and we say so on every page. We do not use their logos or copyrighted material. What we do is describe a publicly available menu for the purpose of consumer information.`,
-  },
-  {
-    icon: Target,
-    title: 'Show the arithmetic',
-    body: 'If we claim carryout saves you thirteen dollars, the page shows where the thirteen dollars comes from. A claim we cannot break down into its parts does not get published.',
-  },
-  {
-    icon: Wallet,
-    title: 'No commission, no incentive to upsell',
-    body: 'We earn from display advertising, not from your order. Nobody here gets paid more if you add a dessert, which is why our menu pages will happily tell you an item is not worth the money.',
-  },
-  {
-    icon: RefreshCw,
-    title: 'Dated honestly',
-    body: 'Every page shows the date its content last changed, and every checked price shows the day it was checked. Prices move and deals rotate, so a figure without a date is one you cannot evaluate.',
-  },
-];
 
 export default function AboutPage() {
   return (
-    <>
-      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(ABOUT_FAQS)]} />
-
-      <div className="mx-auto max-w-4xl px-4">
-        <Breadcrumbs crumbs={CRUMBS} />
+    <MontserratScope className="-mb-20">
+      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(FAQS)]} />
+      <div className={WHITE}>
+        <div className="mx-auto max-w-5xl px-4">
+          <Breadcrumbs crumbs={CRUMBS} />
+        </div>
       </div>
 
-      <article className="mx-auto max-w-4xl px-4 pb-16">
-        <header>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
-            About {SITE_NAME}
-          </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-            We are a small independent publisher writing about what chain pizza costs and
-            how to pay less for it. Not affiliated with any pizza company, not paid by one,
-            and not interested in pretending a deal is better than it is.
-          </p>
-          <LastUpdated date={PAGE_UPDATED} className="mt-4" />
-        </header>
+      {/* ── Hero: text left, photo right ─────────────────────────────────── */}
+      <header className={`${WHITE} px-4 pb-14 pt-6`}>
+        <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-brand">About us</p>
+            <h1 className={`mt-3 text-[2.3rem] font-extrabold uppercase leading-[1.05] tracking-[0.01em] ${INK} sm:text-[3.1rem]`}>
+              What a {BRAND.name} order really costs, worked out
+            </h1>
+            <p className={`mt-5 text-[17px] leading-[1.75] ${BODY}`}>
+              {SITE_NAME} is a small independent guide to {BRAND.name} in the United States. Ordering is
+              full of choices that change the total: carryout or delivery, deal tile or menu, one large or
+              two mediums. We work out what each choice costs, from prices and figures we can show you, and
+              put the sum on the page.
+            </p>
+            <div className="mt-6">
+              <Byline updated={PAGE_UPDATED} />
+            </div>
+          </div>
+          <div className="relative aspect-[4/3] w-full">
+            <Image
+              src="/images/home-hero.jpg"
+              alt="Several pizzas with different toppings on a wooden table"
+              fill
+              priority
+              sizes="(min-width: 1024px) 460px, 100vw"
+              className="object-cover"
+            />
+            <span className="absolute -bottom-3 -left-3 hidden h-24 w-24 bg-brand lg:block" aria-hidden="true" />
+          </div>
+        </div>
+      </header>
 
-        <div className="prose-guide mt-9 max-w-3xl">
-          <h2>Why this site exists</h2>
-          <p>
-            Ordering chain pizza online is full of small decisions that change the total:
-            carryout or delivery, the deal tile or the menu, a large or two mediums, which
-            item goes into a flat-price slot, and what the delivery fee actually covers.
-            None of it is secret, but none of it is explained in one place either.
-          </p>
-          <p>
-            {SITE_NAME} is run by Amna Sadam and Maha Iqbal. We write plain explanations of
-            those decisions and show the arithmetic behind each one, so you can see for
-            yourself why one way of ordering the same food costs less than another.
-          </p>
+      {/* ── The site in seven parts ─────────────────────────────────────── */}
+      <section aria-labelledby="parts" className={`${GRAY} ${BAND}`}>
+        <SectionHead id="parts" title="What is on the site" sub="Seven sections. Each answers one question, and each found something worth knowing." />
+        <ul className="mx-auto mt-10 grid max-w-5xl gap-px bg-[#E5E7EB] sm:grid-cols-2 lg:grid-cols-3">
+          {PARTS.map((p, i) => (
+            <li key={p.href} className={i === PARTS.length - 1 ? 'sm:col-span-2 lg:col-span-3' : ''}>
+              <Link href={p.href} className={`group flex h-full flex-col ${WHITE} p-6 transition hover:bg-navy-soft`}>
+                <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-brand">{p.count}</span>
+                <span className={`mt-2 text-[19px] font-extrabold ${INK} group-hover:text-navy-dark`}>{p.name}</span>
+                <span className={`mt-2 text-[15px] leading-[1.6] ${BODY}`}>{p.answers}</span>
+                <span className={`mt-4 border-t border-[#E5E7EB] pt-3 text-[14px] leading-[1.6] ${MUTED}`}>
+                  <strong className={INK}>Found:</strong> {p.found}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <h2>What we publish</h2>
-          <p>
-            Three things, essentially. Prices for 20 core items on the menu — checked at one
-            real store where we could, labeled as estimates where we could not — with sizes,
-            calories. Explanations of the deals we could confirm — what
-            qualifies, what each one saves, and which item to put in the slot.
-            And long-form guides on the decisions that change what you pay: crust choice,
-            pizza size, tipping, rewards, when carryout stops being worth the drive.
-          </p>
+      {/* ── Sources ─────────────────────────────────────────────────────── */}
+      <section aria-labelledby="sources" className={`${WHITE} ${BAND}`}>
+        <SectionHead id="sources" align="left" title="Where the numbers come from" sub="In order of how much we trust them." />
+        <div className="mx-auto mt-9 grid max-w-5xl gap-8 md:grid-cols-3">
+          {SOURCES.map((s, i) => (
+            <div key={s.group} className="border-t-4 border-navy pt-5">
+              <p className={`text-[13px] font-bold uppercase tracking-[0.08em] ${MUTED}`}>Tier {i + 1}</p>
+              <p className={`mt-1 text-[18px] font-extrabold ${INK}`}>{s.group}</p>
+              <ul className={`mt-4 space-y-2.5 text-[15px] leading-[1.6] ${BODY}`}>
+                {s.items.map((t) => (
+                  <li key={t} className="flex gap-2.5">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-brand" aria-hidden="true" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className={`mx-auto mt-10 max-w-5xl text-[16px] leading-[1.75] ${BODY}`}>
+          Every figure on the site carries one of four labels, checked, published, reported or estimate, and
+          the <Link href="/disclaimer" className={LINK}>disclaimer</Link> explains how far to trust each. Prices
+          come from one store on purpose. {priceSourceSentence()}
+        </p>
+      </section>
 
-          <h2>How we handle prices</h2>
-          <p>
-            This is the part we want to be precise about, because it is where a site like
-            this can most easily mislead.
-          </p>
-          <p>
-            Chain pizza stores are mostly franchises, and franchisees set their own prices.
-            There is no single national price for a large pepperoni pizza. {priceSourceSentence()}{' '}
-            They are useful for comparison — is a large better value than a medium, does a
-            specialty pizza beat four toppings, what does a side really add to the total —
-            but they are not a quotation for your store.
-          </p>
-          <p>
-            That is why every price on this site is marked either “checked”, with the store
-            and date, or “est.”, so you never have to guess which kind of number you are
-            looking at.
-          </p>
-
-          <h2>How we make money</h2>
-          <p>
-            Display advertising, served by Google. That is the whole model. We do not run
-            affiliate links, we do not receive commission on anything you order, and we are
-            not paid to feature any brand or offer.
-          </p>
-          <p>
-            We think that matters for a specific reason: a site earning commission on orders
-            has a financial interest in you spending more. Ours does not, which is why the
-            menu pages are comfortable telling you that extra cheese is a poor purchase and
-            that bottled water is the one item we would suggest simply not ordering.
-          </p>
-          <p>
-            Advertising is disclosed and separated from editorial content, and advertisers
-            have no involvement in what we write. Our{' '}
-            <Link href="/privacy-policy">privacy policy</Link> explains what advertising
-            cookies do and how to control them.
-          </p>
-
-          <h2>Corrections</h2>
-          <p>
-            Prices change and we get things wrong. If you find a figure that is off, a link
-            that is broken or a claim that does not hold up, email{' '}
-            <a href={`mailto:${EDITORIAL_EMAIL}`}>{EDITORIAL_EMAIL}</a>. We fix pages rather
-            than quietly leaving them, and where a correction is material we note it on the
-            page.
+      {/* ── Money ───────────────────────────────────────────────────────── */}
+      <section aria-labelledby="money" className="bg-navy px-4 py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <h2 id="money" className="text-[1.65rem] font-extrabold uppercase leading-tight tracking-[0.01em] sm:text-[2.1rem]">
+            How the site is paid for
+          </h2>
+          <div className="mt-8 grid gap-px bg-white/25 md:grid-cols-3">
+            {[
+              ['What pays', 'Display ads served by Google. That is the whole income.'],
+              ['What does not', 'No affiliate links, no commission on orders, no sponsored pages, nothing from Domino’s.'],
+              ['Why it matters', 'We earn nothing more if your order is bigger, so we can say plainly when an item is poor value, like Bread Bites inside Mix & Match.'],
+            ].map(([t, d]) => (
+              <div key={t} className="bg-navy-dark p-6">
+                <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-white/70">{t}</p>
+                <p className="mt-3 text-[16px] leading-[1.7] text-white/95">{d}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-[14.5px] text-white/80">
+            How the ads use cookies is in the{' '}
+            <Link href="/cookies" className="font-semibold text-white underline underline-offset-2">cookie policy</Link>.
           </p>
         </div>
+      </section>
 
-        <section aria-labelledby="principles" className="mt-12">
-          <h2
-            id="principles"
-            className="text-2xl font-extrabold tracking-tight text-navy-dark"
-          >
-            How we work
-          </h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            {PRINCIPLES.map((p) => (
-              <article
-                key={p.title}
-                className="rounded-card border border-line bg-surface p-5"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy-soft text-navy">
-                  <p.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-3 text-lg font-extrabold text-ink">{p.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{p.body}</p>
-              </article>
-            ))}
+      {/* ── Timeline ────────────────────────────────────────────────────── */}
+      <section aria-labelledby="timeline" className={`${WHITE} ${BAND}`}>
+        <SectionHead id="timeline" title="How the site has changed" sub="Including the things we got wrong." />
+        <ol className="mx-auto mt-10 max-w-3xl border-l-2 border-navy pl-6">
+          {TIMELINE.map(([d, t]) => (
+            <li key={d} className="relative pb-7 last:pb-0">
+              <span className="absolute -left-[31px] top-1.5 h-3 w-3 bg-brand" aria-hidden="true" />
+              <time dateTime={d} className={`text-[13px] font-bold uppercase tracking-[0.06em] ${MUTED}`}>
+                {formatLongDate(d)}
+              </time>
+              <p className={`mt-1 text-[16px] leading-[1.65] ${BODY}`}>{t}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ── People ──────────────────────────────────────────────────────── */}
+      <section aria-labelledby="people" className={`${GRAY} ${BAND}`}>
+        <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_1.4fr] md:items-center">
+          <div>
+            <SectionHead id="people" align="left" title="Who runs it" />
+            <p className={`mt-4 text-[16px] leading-[1.75] ${BODY}`}>
+              Two people: one writes each guide, the other checks every figure in it. Everything each has
+              written, how a guide is checked, and the list of corrections are on the{' '}
+              <Link href="/team" className={LINK}>team page</Link>.
+            </p>
           </div>
-        </section>
-
-        <section aria-labelledby="who" className="mt-12">
-          <h2 id="who" className="text-2xl font-extrabold tracking-tight text-navy-dark">
-            Who writes this
-          </h2>
-          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-muted">
-            Two people who run this site directly, not a byline for a wider content team.
-            One sets pricing and editorial direction, the other writes and reviews the
-            guides day to day.
-          </p>
-          <div className="mt-5 space-y-5">
-            {authors.map((author) => (
-              <AuthorBio key={author.slug} author={author} variant="full" />
+          <ul className="grid gap-px bg-[#E5E7EB] sm:grid-cols-2">
+            {authors.map((a) => (
+              <li key={a.slug} className={`${WHITE} p-5`}>
+                <p className={`text-[18px] font-extrabold ${INK}`}>{a.name}</p>
+                <p className="mt-0.5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-navy-dark">{a.role}</p>
+                <p className={`mt-3 text-[14.5px] leading-[1.65] ${BODY}`}>{a.credentials}</p>
+              </li>
             ))}
-          </div>
-          <Link
-            href="/team"
-            className="mt-5 inline-block text-sm font-bold text-navy hover:text-brand"
-          >
-            Read more about the team →
-          </Link>
-        </section>
+          </ul>
+        </div>
+      </section>
 
-        <section aria-labelledby="details" className="mt-12">
-          <h2
-            id="details"
-            className="text-2xl font-extrabold tracking-tight text-navy-dark"
-          >
-            Publisher details
-          </h2>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-card border border-line bg-surface-alt p-4">
-              <dt className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
-                Published by
-              </dt>
-              <dd className="mt-1 font-semibold text-ink">{SITE_NAME}</dd>
-            </div>
-            <div className="rounded-card border border-line bg-surface-alt p-4">
-              <dt className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
-                Edited by
-              </dt>
-              <dd className="mt-1 font-semibold text-ink">
-                <Link href="/team" className="hover:text-brand">
-                  Amna Sadam & Maha Iqbal
-                </Link>
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-surface-alt p-4">
-              <dt className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
-                General enquiries
-              </dt>
-              <dd className="mt-1 font-semibold text-ink">
-                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">
-                  {CONTACT_EMAIL}
-                </a>
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-surface-alt p-4">
-              <dt className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
-                Corrections
-              </dt>
-              <dd className="mt-1 font-semibold text-ink">
-                Same address — put “Correction” in the subject
-              </dd>
-            </div>
-          </dl>
-        </section>
+      <FaqList id="faq" title="Questions about the site" faqs={FAQS} tone="white" />
 
-        <FaqAccordion faqs={ABOUT_FAQS} heading="Questions about this site" />
-
-        <p className="mt-10 rounded-card border border-line bg-surface-alt p-4 text-[13px] leading-relaxed text-ink-muted">
-          {NOT_AFFILIATED_DISCLAIMER}
-        </p>
-      </article>
-    </>
+      <section className={`${WHITE} px-4 pb-20`}>
+        <dl className={`mx-auto grid max-w-3xl gap-px bg-[#E5E7EB] ${EDGE} sm:grid-cols-3`}>
+          {[
+            ['Publisher', SITE_NAME],
+            ['Contact', CONTACT_EMAIL],
+            ['Corrections', 'Same address, subject “Correction”'],
+          ].map(([k, v]) => (
+            <div key={k} className={`${WHITE} p-4`}>
+              <dt className={`text-[12px] font-bold uppercase tracking-[0.06em] ${MUTED}`}>{k}</dt>
+              <dd className={`mt-1 break-words text-[14.5px] font-semibold ${INK}`}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className={`mx-auto mt-6 max-w-3xl text-[13px] leading-relaxed ${MUTED}`}>{NOT_AFFILIATED_DISCLAIMER}</p>
+      </section>
+    </MontserratScope>
   );
 }

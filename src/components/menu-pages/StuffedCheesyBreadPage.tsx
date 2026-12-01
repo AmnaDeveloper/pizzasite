@@ -42,7 +42,7 @@ function Head({ id, title, tag, sub }: { id: string; title: string; tag: string;
         <h2 id={id} className={`text-[1.55rem] font-extrabold leading-tight tracking-tight ${INK} sm:text-[1.95rem]`}>
           {title}
         </h2>
-        <span className="rounded bg-navy-soft px-2.5 py-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-navy-dark">{tag}</span>
+        <span className="bg-navy-soft px-2.5 py-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-navy-dark">{tag}</span>
       </div>
       {sub ? <p className={`mt-3 text-[16px] leading-relaxed ${MUTED}`}>{sub}</p> : null}
     </div>

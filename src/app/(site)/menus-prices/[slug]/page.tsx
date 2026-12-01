@@ -980,7 +980,7 @@ export default async function MenuItemPage({ params }: Props) {
                 Allergens
               </h3>
               <p className="mt-3 text-sm leading-snug text-brand-dark">
-                We do not list allergens. Check {BRAND.name}’s own allergen details for
+                We do not list allergens. Check {BRAND.name} own allergen details for
                 your exact order, and with a severe allergy speak to the store — see our{' '}
                 <Link href="/posts/gluten-free-pizza-options-guide" className="underline">
                   gluten-free guide

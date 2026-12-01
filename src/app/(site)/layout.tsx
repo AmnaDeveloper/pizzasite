@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import { getMenuNav } from '@/lib/nav';
 import Footer from '@/components/layout/Footer';
 
 /**
@@ -8,7 +9,7 @@ import Footer from '@/components/layout/Footer';
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
+      <Header menuNav={getMenuNav()} />
       <main id="main" className="flex-1">
         {children}
       </main>

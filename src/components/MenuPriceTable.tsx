@@ -34,7 +34,7 @@ export default function MenuPriceTable({
   const columns = isPizza ? PIZZA_SIZES.length + 2 : 3;
 
   return (
-    <div className="table-scroll overflow-hidden rounded-card border border-line">
+    <div className="table-scroll relative overflow-hidden border border-line">
       <table className="w-full min-w-[40rem] table-fixed text-[15px]">
         <caption className="sr-only">{caption}</caption>
 
@@ -110,7 +110,7 @@ export default function MenuPriceTable({
                           key={size}
                           className={`px-3 py-3 text-right ${s ? 'font-extrabold text-brand' : 'text-line'}`}
                         >
-                          {s ? <PriceTag price={s.price} verified={s.verified} /> : '—'}
+                          {s ? <PriceTag price={s.price} verified={s.verified} /> : <span className="text-[12px] text-[#9CA3AF]">Not sold</span>}
                         </td>
                       );
                     })

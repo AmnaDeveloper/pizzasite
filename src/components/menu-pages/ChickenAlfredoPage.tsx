@@ -342,7 +342,7 @@ export default function ChickenAlfredoPage({ item }: { item: MenuItem }) {
               ['Not priced', 'The bread bowl and Italian Sausage Marinara, which are in the guide but were not in our cart.'],
             ].map(([k, v]) => (
               <div key={k} className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-                <dt className="w-fit shrink-0 rounded bg-navy px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-white sm:w-28 sm:text-center">{k}</dt>
+                <dt className="w-fit shrink-0 bg-navy px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-white sm:w-28 sm:text-center">{k}</dt>
                 <dd className={SOFT}>{v}</dd>
               </div>
             ))}
