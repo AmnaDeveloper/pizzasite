@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Photo from './Photo';
 import { Scale } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -238,6 +239,16 @@ export default function ThinCrustPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* ── Price ────────────────────────────────────────────────────────── */}
+      <Photo
+        src="/images/menu/thin-crust-build-your-own.jpg"
+        alt="Thin-crust cheese pizza cut into squares on a wooden board"
+        title="Cut in squares, so count differently"
+        layout="right"
+        tone="white"
+      >
+        Thin crust pizzas are often cut into squares, so a piece is not an eighth. The 210 calories here are for one eighth of a large; work from how much of the pizza you ate, not how many pieces.
+      </Photo>
+
       <section aria-labelledby="price" className={`${GRAY} ${BAND}`}>
         <SectionHead
           id="price"

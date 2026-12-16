@@ -59,6 +59,13 @@ const initials = (name: string) =>
  */
 const CORRECTIONS = [
   {
+    date: '2026-12-17',
+    page: 'Deals guide',
+    href: '/posts/best-pizza-deals-this-month',
+    was: 'Said no national sale had been announced after October 11, 2026.',
+    now: 'Domino’s ran 50% off online from November 30 to December 9. Added, and the sale count updated.',
+  },
+  {
     date: '2026-12-01',
     page: 'Pizza Tracker guide',
     href: '/posts/pizza-tracker-and-order-status-explained',
@@ -91,7 +98,7 @@ const CORRECTIONS = [
 const FAQS = [
   {
     question: `Who writes ${SITE_NAME}?`,
-    answer: `Two people: ${authors.map((a) => `${a.name} (${a.role})`).join(' and ')}. Every guide carries the name of the person who wrote it, and the other one reviews it before it goes live.`,
+    answer: `Two people: ${authors.map((a) => `${a.name} (${a.role})`).join(' and ')}. Every guide carries the name of the person responsible for it, and corrections go to both of us.`,
   },
   {
     question: `Does ${BRAND.name} pay for or review this site?`,
@@ -108,8 +115,8 @@ const FAQS = [
 ];
 
 export const metadata: Metadata = generatePageSEO({
-  title: 'Our Team: Who Writes and Checks Each Guide',
-  description: `The two people behind ${SITE_NAME}, every guide each has written, how a guide is checked before it goes live, and the corrections we have made.`,
+  title: 'Our Team: Who Is Behind Each Guide',
+  description: `The two people behind ${SITE_NAME}, the guides each is responsible for, how the numbers are sourced, and the corrections we have made.`,
   path: '/team',
   keywords: ['slice and save team', 'dominos menu guide authors', 'editorial team', 'corrections policy'],
 });
@@ -154,10 +161,9 @@ export default function TeamPage() {
             Two people, {POSTS.length} guides, every figure shown
           </h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-[1.75] text-white/90">
-            {SITE_NAME} is written by two people, not a content farm. One of us writes a guide,
-            the other checks every number in it against its source, and both names are on the
-            site. This page lists what each of us has written, how a guide is checked, and what
-            we have had to correct.
+            {SITE_NAME} is run by two people, and both names are on the site. This page lists the
+            guides each of us is responsible for, how the numbers in them are sourced, and what we
+            have had to correct.
           </p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {authors.map((a) => (
@@ -169,7 +175,7 @@ export default function TeamPage() {
                   <span className={`block text-[19px] font-extrabold ${INK}`}>{a.name}</span>
                   <span className="mt-0.5 block text-[13px] font-bold uppercase tracking-[0.08em] text-navy-dark">{a.role}</span>
                   <span className={`mt-1 block text-[13.5px] ${MUTED}`}>
-                    {getPostsByAuthor(a.slug).length} guides written
+                    {getPostsByAuthor(a.slug).length} guides
                   </span>
                 </span>
               </a>
@@ -223,7 +229,7 @@ export default function TeamPage() {
               </div>
               <div>
                 <p className={`text-[13px] font-bold uppercase tracking-[0.08em] ${INK}`}>
-                  Written by {a.name.split(' ')[0]} ({written.length})
+                  {a.name.split(' ')[0]}’s guides ({written.length})
                 </p>
                 <ol className={`mt-4 ${EDGE} ${WHITE} divide-y divide-[#E5E7EB]`}>
                   {written.map((p, n) => (
@@ -254,7 +260,7 @@ export default function TeamPage() {
             ['Start from one question', 'Something a person ordering would actually ask: is carryout really cheaper, what does a topping add, when does my store close.'],
             ['Find a number that answers it', `${BRAND.name} own cart, its Nutrition Guide, its store pages and company filings come first. News reports and deal sites come second, and are named as such.`],
             ['Show the working', 'The sum goes on the page, so a reader can redo it with their own store’s prices. A figure we could not check is labeled as an estimate.'],
-            ['Second person checks', 'The other writer goes through every figure against its source before the page goes live, and cuts any claim that has no source.'],
+            ['Go back to the source', 'Figures are compared with the cart, guide or filing they came from, and a claim we cannot source comes out.'],
             ['Date it, and come back', 'Each page shows when it last changed. When the facts move, as the Tracker did in March 2026, the page is rewritten, not patched.'],
           ].map(([t, d], n) => (
             <li key={t} className={`${WHITE} p-5`}>
@@ -313,7 +319,7 @@ export default function TeamPage() {
           <div className={`${WHITE} p-6`}>
             <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-navy-dark">We do</p>
             <ul className={`mt-4 space-y-3 text-[15px] leading-[1.7] ${BODY}`}>
-              <li>Put a writer’s name and a date on every guide.</li>
+              <li>Put a name and a date on every guide.</li>
               <li>Link the source next to the figure it supports.</li>
               <li>Say when a price is from one store, and which store.</li>
               <li>Keep a public list of corrections.</li>

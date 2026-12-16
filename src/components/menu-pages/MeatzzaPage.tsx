@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -299,6 +300,16 @@ export default function MeatzzaPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Groups and deals */}
+      <Photo
+        src="/images/menu/meat-lovers-pizza.jpg"
+        alt="Meat pizza loaded with pepperoni and sausage on a dark serving tray"
+        title="2,880 calories in the box"
+        layout="right"
+        tone="white"
+      >
+        Eight slices at 360 calories each. At three slices a person a large MeatZZa feeds two adults with two slices left over, and that meal is 1,080 calories before a dip or a drink.
+      </Photo>
+
       <section aria-labelledby="groups" className={`${GRAY} ${BAND}`}>
         <SectionHead id="groups" title="MeatZZa or two pepperoni pizzas?" sub="For a group, the cheaper pizzas can beat one loaded one." />
         <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">

@@ -147,6 +147,7 @@ export const NAV_LINKS = [
   { href: '/delivery-near-me', label: 'Delivery Near Me' },
   { href: '/rewards', label: 'Rewards' },
   { href: '/hours', label: 'Hours' },
+  { href: '/calculator', label: 'Calculator' },
   { href: '/posts', label: 'All Posts' },
 ] as const;
 
@@ -156,6 +157,8 @@ export const FOOTER_LINKS = {
     { href: '/coupons', label: 'Coupons & Deals' },
     { href: '/drinks', label: 'Drinks & Sides' },
     { href: '/rewards', label: 'Rewards Explained' },
+    { href: '/calculator', label: 'Order Calculator' },
+    { href: '/party-calculator', label: 'Party Calculator' },
     { href: '/posts', label: 'Money-Saving Guides' },
   ],
   local: [

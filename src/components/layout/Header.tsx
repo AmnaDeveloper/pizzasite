@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronDown, Menu, X, Pizza, Info } from 'lucide-react';
-import { NAV_LINKS, NOT_AFFILIATED_SHORT } from '@/lib/site-config';
+import { NAV_LINKS, NOT_AFFILIATED_SHORT, SITE_NAME } from '@/lib/site-config';
 import type { MenuNavGroup } from '@/lib/nav';
 import { montserrat } from '@/lib/fonts';
 
 const MENU_HREF = '/menus-prices';
-/** Logo wordmark: matches the domain, with an unofficial tag so it never reads as Domino's own site. */
-const LOGO_NAME = 'Domino’s Menus';
+/** Logo wordmark: the site's own name, so the header never reads as Domino's own site. */
+const LOGO_NAME = SITE_NAME;
 
 export default function Header({ menuNav = [] }: { menuNav?: MenuNavGroup[] }) {
   const [open, setOpen] = useState(false);

@@ -49,8 +49,8 @@ const ROUTES = [
   {
     problem: 'A coupon code will not apply',
     who: 'Usually nobody: the store does not run it',
-    how: 'Our coupon code guide lists the six reasons a code fails and what each looks like in the cart.',
-    href: '/posts/pizza-coupon-codes-explained',
+    how: 'Our deals guide lists the six reasons a code fails and what each looks like in the cart.',
+    href: '/posts/best-pizza-deals-this-month#codes',
     us: false,
   },
   {

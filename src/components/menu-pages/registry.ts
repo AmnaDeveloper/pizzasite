@@ -19,9 +19,7 @@ import SandwichesPage from './SandwichesPage';
 import LavaCakePage from './LavaCakePage';
 import CinnamonBreadBitesPage from './CinnamonBreadBitesPage';
 import TwoLiterPage from './TwoLiterPage';
-import BottledDrinksPage from './BottledDrinksPage';
 import {
-  BOTTLED_DRINKS_UPDATED,
   BREAD_BITES_UPDATED,
   CHEESE_PIZZA_UPDATED,
   CHICKEN_ALFREDO_UPDATED,
@@ -293,28 +291,17 @@ export const CUSTOM_MENU_PAGES: Record<string, CustomMenuPage> = {
   },
   'two-liter-soda': {
     Component: TwoLiterPage,
-    title: "Domino's 2-Liter Price: $4.49 in Five Flavors",
+    title: "Domino's Drinks Prices: 2-Liters, Water and Tea",
     updated: TWO_LITER_UPDATED,
     description:
-      "A Domino's 2-liter was $4.49 in all five flavors, about 6.6 cents an ounce. Calories and sugar per bottle, cost per person, and the rewards catch.",
+      "Domino's 2-liters were $4.49 in five flavors, water and Sweet Tea $3.49. Price per ounce, sugar, caffeine, and how many bottles a group needs.",
     keywords: [
       'dominos 2 liter price',
       'dominos 2 liter soda',
       'how much is a 2 liter at dominos',
       'dominos drinks prices',
-    ],
-  },
-  'bottled-drinks': {
-    Component: BottledDrinksPage,
-    title: "Domino's Bottled Water and Sweet Tea Price",
-    updated: BOTTLED_DRINKS_UPDATED,
-    description:
-      "Domino's 20 oz Dasani water and Gold Peak Sweet Tea were $3.49 each. Sugar and caffeine in the tea, price per ounce, and when a 2-liter costs less.",
-    keywords: [
-      'dominos bottled water price',
       'dominos sweet tea',
-      'dominos drinks menu',
-      'dominos dasani water',
+      'dominos bottled water price',
     ],
   },
 };

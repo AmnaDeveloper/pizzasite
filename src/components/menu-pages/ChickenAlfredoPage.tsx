@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -197,6 +198,16 @@ export default function ChickenAlfredoPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Saturated fat */}
+      <Photo
+        src="/images/menu/chicken-alfredo-pasta.jpg"
+        alt="Bowl of penne chicken alfredo pasta topped with grilled chicken and parsley"
+        title="The lighter bowl at $8.49"
+        layout="right"
+        tone="white"
+      >
+        The Alfredo is 590 calories a dish, while the two mac and cheese bowls are 830 and 840. All three cost the same, so the Alfredo saves 240 calories or more and no money.
+      </Photo>
+
       <section aria-labelledby="satfat" className={`${GRAY} ${BAND}`}>
         <Head id="satfat" title="Saturated fat against the daily value" kicker="Guide" sub="Grams in one dish. The line marks the 20 g daily value." />
         <div className={`mx-auto mt-8 max-w-3xl space-y-5 ${EDGE} ${WHITE} p-5 sm:p-6`}>

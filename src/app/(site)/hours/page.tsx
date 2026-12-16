@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Clock, Phone, Search, Store } from 'lucide-re
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import AdSlot from '@/components/AdSlot';
+import HoursFinder from '@/components/HoursFinder';
 import {
   BAND,
   BODY,
@@ -42,6 +43,7 @@ import {
   SAMPLE,
   SAME_OPEN_ALL_WEEK,
   STATE_COUNT,
+  STORES,
   SUN_EARLIER,
   THU_LATER,
   WEEKLY_HOURS,
@@ -53,6 +55,18 @@ import {
 /** Day this page's content last really changed. Update it with the content. */
 const PAGE_UPDATED = PAGE_DATES['/hours'];
 const CHECKED = formatLongDate(SAMPLE.checkedOn);
+
+const closing = (span: [number, number] | null) =>
+  !span ? 'Closed' : span[1] - span[0] >= 1439 ? 'Open 24 hours' : clock(span[1]);
+const FINDER_ROWS = STORES.map((s) => ({
+  state: s.state,
+  city: s.city,
+  url: s.url,
+  mon: closing(s.days.monday),
+  fri: closing(s.days.friday),
+  sat: closing(s.days.saturday),
+  sun: closing(s.days.sunday),
+}));
 
 const CRUMBS = [
   { name: 'Home', path: '/' },
@@ -366,6 +380,17 @@ export default function HoursPage() {
           Midnight is the most common Monday close. By Saturday the 1am column has grown and a few stores run to{' '}
           {clock(SAT.latest)}. If you are ordering after 11pm on a weeknight, check first.
         </p>
+      </section>
+
+      {/* ── Look up a state ─────────────────────────────────────────────── */}
+      <section aria-labelledby="states" className={`bg-navy-soft ${BAND}`}>
+        <SectionHead
+          align="left"
+          id="states"
+          title="Closing times in your state"
+          sub={`Pick a state to see every store we read there. ${N} stores is a sample, not the full list, so follow the link to check your own.`}
+        />
+        <HoursFinder rows={FINDER_ROWS} />
       </section>
 
       {/* ── Latest and earliest ────────────────────────────────────────── */}

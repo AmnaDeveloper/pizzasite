@@ -27,6 +27,7 @@ import {
 import { REWARD_VALUE_EST } from '@/components/menu-pages/extras';
 import { generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
+import PointsCalculator from '@/components/PointsCalculator';
 import { PAGE_DATES } from '@/lib/page-dates';
 import { getMenuItem } from '@/lib/content';
 import { BRAND } from '@/lib/site-config';
@@ -55,7 +56,7 @@ const sizeOf = (slug: string, name: string): Size | undefined =>
   getMenuItem(slug)?.sizes.find((s) => s.name === name);
 
 const BITES = sizeOf('bread-bites', 'Parmesan'); // 16 pieces
-const WATER = sizeOf('bottled-drinks', 'Dasani water'); // 20 oz
+const WATER = sizeOf('two-liter-soda', 'Dasani water'); // 20 oz
 const SCB = sizeOf('stuffed-cheesy-bread', 'Classic');
 const PASTA = sizeOf('chicken-alfredo-pasta', 'Chicken Alfredo');
 const SANDWICH = sizeOf('oven-baked-sandwiches', 'Italian');
@@ -97,7 +98,7 @@ const TIERS: { points: number; orders: number; rewards: Reward[] }[] = [
     orders: 2,
     rewards: [
       { item: '16-piece Parmesan Bread Bites', href: '/menus-prices/bread-bites', size: BITES },
-      { item: '20 oz drink', href: '/menus-prices/bottled-drinks', size: WATER, note: 'priced as a 20 oz Dasani' },
+      { item: '20 oz drink', href: '/menus-prices/two-liter-soda', size: WATER, note: 'priced as a 20 oz Dasani' },
       { item: 'Dipping cup', note: 'not priced by us' },
     ],
   },
@@ -407,8 +408,20 @@ export default function RewardsPage() {
         </p>
       </section>
 
+      {/* ── Points calculator ──────────────────────────────────────────── */}
+      {BITES ? (
+        <section aria-labelledby="pace" className={`${WHITE} ${BAND}`}>
+          <SectionHead
+            id="pace"
+            title="When will you get there?"
+            sub="Pick your balance and how often you order. It assumes evenly spaced orders of $5 or more."
+          />
+          <PointsCalculator bites={BITES.price} />
+        </section>
+      ) : null}
+
       {/* ── Best way to spend 60 points ────────────────────────────────── */}
-      <section aria-labelledby="spend" className={`${WHITE} ${BAND}`}>
+      <section aria-labelledby="spend" className={`${WHITE} ${BAND} border-t border-[#E5E7EB]`}>
         <SectionHead
           id="spend"
           title="Three ways to spend 60 points"

@@ -129,7 +129,7 @@ const CONFLICTS = [
     question: 'Which pizza the $7.99 carryout deal covers',
     claims: [
       'A large 1-topping pizza: Domino’s deals page wording and EatDrinkDeals (October 2026)',
-      'All 1-topping pizzas: The Krazy Coupon Lady (November 2026)',
+      'All 1-topping pizzas: The Krazy Coupon Lady (December 2026)',
       'A medium 1-topping pizza: GrabOn (July 2026)',
     ],
     our: `We work it out on a large. If your store’s tile says medium, the deal saves about ${MEDIUM ? usd(MEDIUM.price - CARRYOUT) : '$4.00'} instead.`,
@@ -218,7 +218,7 @@ const FAQS = [
   },
   {
     question: `Does ${BRAND.name} still have the $7.99 carryout deal?`,
-    answer: 'It was reported as running in November 2026 by The Krazy Coupon Lady and shown on Domino’s deals page. It is carryout only, at participating stores, and some stores charge more. Reports differ on whether it covers a large or a medium pizza, so read your store’s tile.',
+    answer: 'It was reported as running in December 2026 by The Krazy Coupon Lady and shown on Domino’s deals page. It is carryout only, at participating stores, and some stores charge more. Reports differ on whether it covers a large or a medium pizza, so read your store’s tile.',
   },
   {
     question: `How much is the ${BRAND.name} Mix & Match deal?`,
@@ -226,7 +226,7 @@ const FAQS = [
   },
   {
     question: 'What comes with the Perfect Combo?',
-    answer: 'Two medium 1-topping pizzas, 16-piece Parmesan Bread Bites and an 8-piece order of Cinnamon Twists for $19.99, according to The Krazy Coupon Lady in November 2026. Some listings add a 2-liter drink and some stores charge $21.99, so check the tile at your store.',
+    answer: 'Two medium 1-topping pizzas, 16-piece Parmesan Bread Bites and an 8-piece order of Cinnamon Twists for $19.99, according to The Krazy Coupon Lady in December 2026. Some listings add a 2-liter drink and some stores charge $21.99, so check the tile at your store.',
   },
   {
     question: `What is the cheapest way to feed four people at ${BRAND.name}?`,
@@ -250,7 +250,7 @@ const FAQS = [
   },
   {
     question: 'Are the deals on this page live codes?',
-    answer: 'No. They are the national deals reported in November 2026, with savings worked out from menu prices we checked. We have not tested the deal prices at a checkout, and we do not list codes, because the only reliable list is your own store’s deals page.',
+    answer: 'No. They are the national deals reported in December 2026, with savings worked out from menu prices we checked. We have not tested the deal prices at a checkout, and we do not list codes, because the only reliable list is your own store’s deals page.',
   },
 ];
 
@@ -313,7 +313,7 @@ export default function CouponsPage() {
       </div>
 
       <Hero lead={`${BRAND.name} deals`} accent="worked out" updated={PAGE_UPDATED}>
-        Three national deals were running in November 2026, on top of Rewards points. We priced the same
+        Three national deals were running in December 2026, on top of Rewards points. We priced the same
         food at a real store to show what each one saves, how much pizza a dollar buys, and which deal fits your group.
       </Hero>
 
@@ -322,7 +322,7 @@ export default function CouponsPage() {
         <SectionHead
           id="deals"
           title="The deals running now"
-          sub="Reported for US stores in November 2026. Your store chooses which ones it runs, and some charge more."
+          sub="Reported for US stores in December 2026. Your store chooses which ones it runs, and some charge more."
         />
         <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">
           {coupons.map((c, i) => (
@@ -695,7 +695,7 @@ export default function CouponsPage() {
         </div>
         <p className={`mx-auto mt-6 max-w-3xl text-center text-[15px] leading-relaxed ${BODY}`}>
           Still not applying? Our guide to{' '}
-          <Link href="/posts/pizza-coupon-codes-explained" className={LINK}>
+          <Link href="/posts/best-pizza-deals-this-month#codes" className={LINK}>
             why coupon codes fail
           </Link>{' '}
           goes through each cause. We found no US{' '}

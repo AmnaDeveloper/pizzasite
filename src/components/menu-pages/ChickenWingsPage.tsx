@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -240,6 +241,16 @@ export default function ChickenWingsPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Wings or pizza */}
+      <Photo
+        src="/images/menu/chicken-wings.jpg"
+        alt="Plate of roasted chicken wings with a ranch dip"
+        title="Eight wings is a small plate"
+        layout="right"
+        tone="gray"
+      >
+        At $1.37 a wing, eight plain wings are 500 calories in all. Two people get four each, which is a starter and not a meal.
+      </Photo>
+
       <section aria-labelledby="versus" className={`${WHITE} ${BAND}`}>
         <Head id="versus" kicker="Compared" title="Wings or a second pizza?" sub={`For ${usd(cheesePizza - price)} more than a box of wings, a large cheese pizza. Checked prices.`} />
         <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">

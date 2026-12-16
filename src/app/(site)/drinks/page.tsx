@@ -74,7 +74,6 @@ const BY_PROTEIN = [...ROWS].sort((a, b) => perDollar(b.protein, b.price) - perD
 const PIZZA = checkedPrice('Large (14") Hand Tossed Pizza (cheese)');
 const SOFT_2L = checkedPrice('2-Liter Coke');
 const WATER = checkedPrice('20oz Dasani Bottled Water');
-const TEA = checkedPrice('Gold Peak Sweet Tea');
 const DIP = 0.99;
 const MIX = 6.99;
 const CARRYOUT = 7.99;
@@ -346,8 +345,8 @@ export default function DrinksPage() {
               <p className={`mt-2 text-[13.5px] ${MUTED}`}>per ounce, {usd(WATER)} a bottle</p>
             </div>
             <div className={`${WHITE} col-span-2 p-5 text-center text-[14px] ${BODY}`}>
-              Pages for each: <Link href="/menus-prices/two-liter-soda" className={LINK}>2-liter soda</Link> ·{' '}
-              <Link href="/menus-prices/bottled-drinks" className={LINK}>water and sweet tea</Link> ({usd(TEA)})
+              Sugar, caffeine and bottles per group are on the{' '}
+              <Link href="/menus-prices/two-liter-soda" className={LINK}>drinks price page</Link>
             </div>
           </div>
         </div>

@@ -22,18 +22,18 @@ const CRUMBS = [
  * production build on CHECKED_ON. Re-run it and update these numbers whenever
  * the site changes substantially.
  */
-const CHECKED_ON = '2026-12-01';
+const CHECKED_ON = '2026-12-17';
 const CHECK = [
-  { n: '56', of: 'pages', label: 'checked, every page in the sitemap' },
-  { n: '176', of: 'of 176', label: 'images with alternative text' },
-  { n: '96', of: 'of 96', label: 'data tables with header cells' },
-  { n: '56', of: 'of 56', label: 'pages with exactly one main heading' },
-  { n: '56', of: 'of 56', label: 'pages with a skip link and a set language' },
+  { n: '55', of: 'pages', label: 'checked, every page in the sitemap' },
+  { n: '178', of: 'of 178', label: 'images with alternative text' },
+  { n: '100', of: 'of 100', label: 'data tables with header cells' },
+  { n: '55', of: 'of 55', label: 'pages with exactly one main heading' },
+  { n: '55', of: 'of 55', label: 'pages with a skip link and a set language' },
 ];
 
 export const metadata: Metadata = generatePageSEO({
   title: 'Accessibility: What We Check and What Falls Short',
-  description: `How ${SITE_NAME} works for keyboard, screen reader and zoom users, the result of our last check of all 56 pages, known gaps, and how to report a barrier.`,
+  description: `How ${SITE_NAME} works for keyboard, screen reader and zoom users, the result of our last check of all 55 pages, known gaps, and how to report a barrier.`,
   path: '/accessibility',
 });
 

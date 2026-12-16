@@ -587,10 +587,6 @@ export default function DeliveryNearMePage() {
         </ol>
         <p className={`mx-auto mt-6 max-w-3xl text-center text-[15px] leading-relaxed ${BODY}`}>
           Not sure what to tip? Our{' '}
-          <Link href="/posts/how-much-to-tip-pizza-delivery-driver" className={LINK}>
-            tipping guide
-          </Link>{' '}
-          and{' '}
           <Link href="/posts/delivery-fee-vs-tip-what-goes-to-driver" className={LINK}>
             fee or tip explainer
           </Link>{' '}
@@ -677,7 +673,7 @@ export default function DeliveryNearMePage() {
         <ul className="mx-auto mt-9 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { href: '/posts/carryout-vs-delivery-which-is-cheaper', title: 'Carryout or delivery', text: 'Where the price gap comes from.' },
-            { href: '/posts/how-much-to-tip-pizza-delivery-driver', title: 'How much to tip', text: 'A fair tip for each kind of order.' },
+            { href: '/calculator', title: 'Order calculator', text: 'Price your own basket both ways, with the deals applied.' },
             { href: '/coupons', title: 'Deals, worked out', text: 'Which deals work for delivery.' },
             { href: '/hours', title: 'Hours', text: 'When stores stop delivering at night.' },
           ].map((r) => (

@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -260,6 +261,16 @@ export default function MemphisBbqPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* C: build or buy */}
+      <Photo
+        src="/images/menu/bbq-chicken-pizza.jpg"
+        alt="BBQ chicken pizza with red onion and herbs, one slice lifted"
+        title="350 calories, and where it sits"
+        layout="right"
+        tone="gray"
+      >
+        Of the ten large specialties we priced, four were lighter by at least 20 calories a slice and three were heavier. The barbecue sauce moves the sugar more than it moves the calories.
+      </Photo>
+
       <section aria-labelledby="build" className={`${WHITE} ${BAND}`}>
         <Head letter="C" id="build" title="Build it or buy it" sub="Four toppings, which is where a build meets the specialty price." />
         <div className="mx-auto mt-9 flex max-w-3xl flex-wrap items-center justify-center gap-3 text-center">

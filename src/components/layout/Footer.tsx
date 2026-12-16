@@ -39,7 +39,7 @@ export default function Footer() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand">
                   <Pizza className="h-5 w-5 text-white" aria-hidden="true" />
                 </span>
-                <span className="text-lg font-extrabold tracking-tight">Domino’s Menus</span>
+                <span className="text-lg font-extrabold tracking-tight">{SITE_NAME}</span>
               </Link>
 
               <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/80">

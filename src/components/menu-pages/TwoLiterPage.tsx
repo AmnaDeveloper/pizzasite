@@ -1,6 +1,7 @@
 import type React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
 import { formatLongDate } from '@/lib/utils/date';
@@ -16,6 +17,10 @@ import { REWARD_PER_ORDER } from './extras';
  * figures. Domino’s Nutrition Guide does not cover drinks; it points to the
  * package label.
  */
+
+/* Gold Peak Sweet Tea, from the 18.5 fl oz label whose 190 calories match the cart. */
+const TEA = { oz: 18.5, sugar: 48, caffeine: 48 };
+const COKE_12 = { cal: 140, sugar: 39, caffeine: 34 }; // Coca-Cola, per 12 fl oz
 
 const PUBLISHED = '2026-09-17';
 const UPDATED = TWO_LITER_UPDATED;
@@ -66,6 +71,9 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
   const price = drinks[0].price;
   const samePrice = drinks.every((d) => d.price === price);
   const water = verified.items.find((x) => x.name === '20oz Dasani Bottled Water')!;
+  const tea = verified.items.find((x) => x.name === 'Gold Peak Sweet Tea')!;
+  const teaCal = parseInt(tea.calories ?? '', 10);
+  const per12 = (v: number) => Math.round((v / TEA.oz) * 12);
   const perOz = price / BOTTLE_OZ;
   const waterPerOz = water.price / 20;
   const servings = BOTTLE_OZ / SERVING_OZ;
@@ -87,6 +95,14 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
     {
       question: `What 2-liter flavors does ${BRAND.name} have?`,
       answer: `The cart we checked had ${drinks.map((d) => d.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`,
+    },
+    {
+      question: `How much is a bottle of water at ${BRAND.name}?`,
+      answer: `${usd(water.price)} before tax for a 20 oz Dasani in the same cart. Gold Peak Sweet Tea was ${usd(tea.price)} too.`,
+    },
+    {
+      question: 'How much sugar is in the Gold Peak Sweet Tea?',
+      answer: `${TEA.sugar} g of added sugar in the 18.5 oz bottle by its label, with ${teaCal} calories and ${TEA.caffeine} mg of caffeine.`,
     },
     {
       question: 'How many cups are in a 2-liter?',
@@ -133,7 +149,7 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
   return (
     <PageShell
       item={item}
-      h1={`${BRAND.name} 2-Liter Price: ${usd(price)} in Five Flavors`}
+      h1={`${BRAND.name} Drinks: 2-Liters, Water and Sweet Tea`}
       description={`A ${BRAND.name} 2-liter was ${usd(price)} in all five flavors, about ${(perOz * 100).toFixed(1)} cents an ounce. Calories and sugar per bottle, and cost per person.`}
       published={PUBLISHED}
       updated={UPDATED}
@@ -142,9 +158,9 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
       {/* Hero: a shelf of five bottles */}
       <header className={`${GRAY} border-b border-[#E5E7EB] px-4 pb-12 pt-10 sm:pt-14`}>
         <div className="mx-auto max-w-4xl text-center">
-          <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-brand">Drinks · 2 liters</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-brand">Drinks and prices</p>
           <h1 className={`mt-3 text-[2.1rem] font-extrabold leading-[1.08] tracking-tight ${INK} sm:text-[2.8rem]`}>
-            {BRAND.name} 2-Liter Price: {usd(price)} in Five Flavors
+            {BRAND.name} Drinks: 2-Liters, Water and Sweet Tea
           </h1>
           <p className={`mx-auto mt-5 max-w-2xl text-[17px] leading-[1.75] ${BODY}`}>
             Every 2-liter was <strong className={INK}>{usd(price)}</strong> before tax at the {BRAND.name} we checked in
@@ -191,12 +207,53 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
         </div>
         <p className={`mx-auto mt-7 max-w-3xl text-[16px] leading-[1.75] ${BODY}`}>
           Ounce for ounce, the bottled water costs {(waterPerOz / perOz).toFixed(1)} times as much as a 2-liter. A 12 oz
-          serving poured from the 2-liter comes to about {usd(perOz * SERVING_OZ)}. The{' '}
-          <Link href="/menus-prices/bottled-drinks" className={LINK}>
-            bottled drinks page
-          </Link>{' '}
-          covers when a single bottle still makes sense.
+          serving poured from the 2-liter comes to about {usd(perOz * SERVING_OZ)}. A single bottle is still the
+          smaller bill for one person, by {usd(price - water.price)}.
         </p>
+      </section>
+
+      {/* Single bottles */}
+      <section aria-labelledby="bottles" className={`${WHITE} ${BAND}`}>
+        <Head id="bottles" title="Single bottles: water or Sweet Tea" sub={`Both were ${usd(water.price)} in the same cart. The tea is compared with Coke at 12 fl oz each.`} />
+        <div className="mx-auto mt-8 grid max-w-4xl gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
+          <div className="relative aspect-[16/9]">
+            <Image src="/images/menu/bottled-water-and-juice.jpg" alt="Bottles of water and assorted fruit juices on a table" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover" />
+          </div>
+          <table className={`w-full text-left text-[14.5px] ${EDGE}`}>
+            <thead className={`${GRAY} text-[11.5px] font-bold uppercase tracking-[0.06em] ${MUTED}`}>
+              <tr>
+                <th scope="col" className="px-4 py-3">Per 12 fl oz</th>
+                <th scope="col" className="px-4 py-3 text-right">Sweet Tea</th>
+                <th scope="col" className="px-4 py-3 text-right">Coke</th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y divide-[#E5E7EB] tabular-nums ${BODY}`}>
+              {[
+                ['Calories', per12(teaCal), COKE_12.cal, ''],
+                ['Sugar', per12(TEA.sugar), COKE_12.sugar, ' g'],
+                ['Caffeine', per12(TEA.caffeine), COKE_12.caffeine, ' mg'],
+              ].map(([k, a, b, u]) => (
+                <tr key={String(k)}>
+                  <th scope="row" className={`px-4 py-3 font-semibold ${INK}`}>{k}</th>
+                  <td className={`px-4 py-3 text-right font-bold ${INK}`}>{`${a}${u}`}</td>
+                  <td className="px-4 py-3 text-right">{`${b}${u}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className={`mx-auto mt-7 max-w-3xl space-y-4 text-[16px] leading-[1.75] ${BODY}`}>
+          <p>
+            Ounce for ounce the tea is a little lighter than Coke. The catch is that you drink the whole bottle: {teaCal}{' '}
+            calories and {TEA.sugar} g of added sugar, {Math.round((TEA.sugar / DAILY_VALUE.addedSugars) * 100)}% of the 50 g
+            daily value. The cart did not print the bottle size, so we use the 18.5 oz label whose calories match.
+          </p>
+          <p>
+            Dasani is purified water with small amounts of magnesium sulfate and potassium chloride added back, by Coca-Cola’s
+            2024 U.S. water quality report. For zero calories without caffeine it is the only choice in the cart; Diet Coke
+            has none of the calories but the most caffeine here.
+          </p>
+        </div>
       </section>
 
       {/* Per person */}
@@ -377,7 +434,7 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
             </li>
             <li>
               <strong className={INK}>Published:</strong> sugar per 12 fl oz for Coke and Cherry Coke, caffeine per 12 fl oz,
-              and the caffeine-free list, from Coca-Cola. The added-sugar daily value and the 400 mg caffeine guidance are
+              and the caffeine-free list, from Coca-Cola; the tea’s sugar and caffeine from its 18.5 oz label as retailers list it. The added-sugar daily value and the 400 mg caffeine guidance are
               the FDA’s.
             </li>
             <li>
@@ -388,19 +445,9 @@ export default function TwoLiterPage({ item }: { item: MenuItem }) {
         </div>
       </section>
 
-      <section className={`${WHITE} px-4 pt-14`}>
-        <Link href="/menus-prices/bottled-drinks" className="group mx-auto flex max-w-3xl items-center justify-between gap-4 bg-navy p-6 text-white transition hover:bg-navy-dark">
-          <span>
-            <span className="block text-[12px] font-bold uppercase tracking-[0.1em] text-white/80">One person, one drink</span>
-            <span className="block text-[1.2rem] font-extrabold">Bottled water and Sweet Tea</span>
-          </span>
-          <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" aria-hidden="true" />
-        </Link>
-      </section>
-
       <MoreLinks
         links={[
-          { href: '/menus-prices/bottled-drinks', label: 'Bottled drinks' },
+          { href: '/drinks', label: 'Sides by value' },
           { href: '/menus-prices/classic-cheese-pizza', label: 'Cheese pizza' },
           { href: '/menus-prices/bread-bites', label: 'Bread Bites' },
           { href: '/menus-prices/cinnamon-bread-bites', label: 'Cinnamon Bread Bites' },

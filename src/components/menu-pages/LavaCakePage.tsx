@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -192,6 +193,16 @@ export default function LavaCakePage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Per person */}
+      <Photo
+        src="/images/menu/chocolate-lava-cake.jpg"
+        alt="Chocolate lava cake with a molten center next to a scoop of vanilla ice cream"
+        title="Three cakes, $3.33 apiece"
+        layout="left"
+        tone="white"
+      >
+        One cake is 360 calories in the cart, more than a slice of most of the large pizzas we priced. Sharing a flight between three people is one cake each.
+      </Photo>
+
       <section aria-labelledby="people" className={`${WHITE} ${BAND}`}>
         <Head id="people" title="Dessert per person" sub="What each of the three sweet orders in the cart costs a head. Checked prices, before tax." />
         <div className={`mx-auto mt-8 max-w-3xl overflow-hidden ${EDGE}`}>

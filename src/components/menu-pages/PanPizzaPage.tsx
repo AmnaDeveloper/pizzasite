@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -573,6 +574,17 @@ export default function PanPizzaPage({ item }: { item: MenuItem }) {
       </RewardsMath>
 
       {/* Sources as a spec sheet */}
+      <Photo
+        src="/images/menu/pan-pizza-build-your-own.jpg"
+        alt="Thick pan pizza in a black pan showing its tall, airy crust"
+        title="Twelve inches is the only size"
+        layout="left"
+        tone="white"
+      >
+        There is no small or large Handmade Pan to trade up to. A bigger group has to order two pans or
+        switch crust, so compare two 12-inch pans, 226 square inches, with one 14-inch large at 154.
+      </Photo>
+
       <section aria-labelledby="sources" className={`${GRAY} ${BAND}`}>
         <SectionHead
           id="sources"

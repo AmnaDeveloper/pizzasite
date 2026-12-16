@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight, User } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -241,6 +242,16 @@ export default function PhillyPizzaPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Sodium */}
+      <Photo
+        src="/images/menu/philly-cheese-steak-pizza.webp"
+        alt="Philly cheese steak pizza with sliced steak, green peppers, mushrooms and melted cheese on a wooden board"
+        title="Steak by the slice or by the sandwich"
+        layout="left"
+        tone="gray"
+      >
+        The $19.99 pizza gives eight slices at 310 calories each, 2,480 in all. The $8.99 sandwich is 740 for the whole thing. Per dollar the pizza is 124 calories and the sandwich 82.
+      </Photo>
+
       <section aria-labelledby="sodium" className={`${WHITE} ${BAND}`}>
         <Head kicker="Sodium" id="sodium" title="One sandwich is more than a day's sodium" />
         <div className="mx-auto mt-9 max-w-4xl space-y-4">

@@ -1,6 +1,7 @@
 import type React from 'react';
 import Link from 'next/link';
-import { Montserrat } from 'next/font/google';
+import Photo from './Photo';
+import { montserrat } from '@/lib/fonts';
 import {
   ArrowRight,
   CircleHelp,
@@ -32,13 +33,6 @@ import { AllergenFacts, LighterSwaps } from './extras';
  * Columbus carryout cart (data/verified-prices-2026-10-25.json) or worked out
  * from it here. Estimates and reported deals are labeled where they appear.
  */
-
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-  variable: '--font-montserrat',
-});
 
 /* Headings use --font-heading site-wide; point it at Montserrat on this page. */
 const FONT_SCOPE = { '--font-heading': 'var(--font-montserrat), Arial, sans-serif' } as React.CSSProperties;
@@ -386,6 +380,16 @@ export default function CheesePizzaPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* ── Calories per dollar ──────────────────────────────────────────── */}
+      <Photo
+        src="/images/menu/classic-cheese-pizza.jpg"
+        alt="Classic cheese pizza cut into eight slices on a white plate"
+        title="$1.75 a slice"
+        layout="right"
+        tone="white"
+      >
+        At $13.99 a large cheese pizza works out at just under $1.75 for each of its eight slices, and 290 calories. It was the cheapest large in the cart we checked, $6.00 under every specialty.
+      </Photo>
+
       <section aria-labelledby="per-dollar" className={`${SAND} ${BAND}`}>
         <h2 id="per-dollar" className={H2}>
           The most food for the money

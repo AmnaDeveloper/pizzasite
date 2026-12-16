@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -282,6 +283,16 @@ export default function LoadedChickenPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Price history */}
+      <Photo
+        src="/images/menu/boneless-chicken-bites.webp"
+        alt="Boneless chicken pieces with dipping sauce"
+        title="One price, four styles"
+        layout="left"
+        tone="white"
+      >
+        All four were $8.99 for eight pieces, so the choice is about taste and calories: Classic Hot Buffalo and Spicy Jalapeño-Pineapple are listed at 200, Sweet BBQ Bacon at 230 and Crispy Bacon &amp; Tomato at 270.
+      </Photo>
+
       <section aria-labelledby="history" className={`${GRAY} ${BAND}`}>
         <Head id="history" label="Background" title="The same four recipes since 2014" />
         <ol className="mx-auto mt-8 max-w-3xl space-y-4 border-l-2 border-navy pl-6">

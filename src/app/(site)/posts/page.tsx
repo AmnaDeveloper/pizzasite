@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Clock3, Gift, MapPin, Percent, Tag } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import PostCard from '@/components/PostCard';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import {
@@ -23,6 +23,7 @@ import { generatePageSEO } from '@/lib/seo-config';
 import { breadcrumbSchema, collectionPageSchema } from '@/lib/seo/schema';
 import { getAllPosts, getPostCategories } from '@/lib/content';
 import { authors } from '@/data/authors';
+import verified from '../../../../data/verified-prices-2026-10-25.json';
 import { PAGE_DATES } from '@/lib/page-dates';
 import { PRICE_SOURCE } from '@/lib/site-config';
 import { checkedDate } from '@/lib/price-source';
@@ -46,9 +47,7 @@ const FINDINGS: Record<string, string> = {
   'carryout-vs-delivery-which-is-cheaper':
     '55% of Domino’s US orders are now picked up. A $7.99 carryout large costs at least $14.99 more delivered, so the drive pays for itself up to about 10 miles away.',
   'best-pizza-deals-this-month':
-    'A big sale ran on about one day in three in 2026, but it only beats the everyday deals by much on specialty pizzas.',
-  'pizza-coupon-codes-explained':
-    '96% of US stores are franchised and pick their own offers, so most failed codes were never live at that store. Six checkout symptoms, decoded.',
+    'A big sale ran on about one day in three in 2026, the latest ending December 9. Plus six reasons a code fails: 96% of stores pick their own offers.',
   'hand-tossed-vs-thin-crust-vs-pan':
     'A large thin crust is about 600 calories lighter than hand tossed, and a medium pan has more calories than a large hand tossed.',
   'large-vs-medium-pizza-value':
@@ -56,7 +55,7 @@ const FINDINGS: Record<string, string> = {
   'how-to-order-pizza-online-step-by-step':
     'The same large 1-topping pizza costs $7.99 or about $23 online, decided by three clicks: the app, the order type and the deal tile.',
   'delivery-fee-vs-tip-what-goes-to-driver':
-    'The fee goes to the store. In 18 states and territories a driver’s cash wage can be $2.13 an hour, and one 6-mile run costs their car about $4.35.',
+    'The fee goes to the store. In 18 states and territories a driver’s cash wage can be $2.13 an hour, so tip at least $5, then 15% to 20%.',
   'mix-and-match-deal-explained':
     'Only a pizza slot saves real money, about $8.00; Bread Bites cost a dollar more in the deal. Since November 2026 a medium specialty is $9.99.',
   'best-toppings-for-value':
@@ -67,8 +66,6 @@ const FINDINGS: Record<string, string> = {
     'Hand Tossed lists milk in Domino’s own allergen chart; only Crunchy Thin and Gluten Free do not. No vegan cheese in the US as of November 2026.',
   'pizza-calories-and-nutrition-guide':
     'A vegetable topping makes a large slice lighter than plain cheese, and one garlic dipping cup is 250 calories.',
-  'how-much-to-tip-pizza-delivery-driver':
-    '76% of people who get food delivered tip always or often. A $5 floor, then 15% to 20%: the percentage takes over between $25 and $33.',
   'group-ordering-pizza-for-a-party':
     'Four larges feed ten adults. On the carryout deal pizza costs $3.44 per 1,000 calories and Bread Bites $7.13, so sides do not stretch the budget.',
   'late-night-pizza-hours-guide':
@@ -117,7 +114,6 @@ const CATEGORY_NOTE: Record<string, string> = {
   Rewards: 'What loyalty points are really worth.',
 };
 
-const words = (html: string) => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 const slugOf = (cat: string) => cat.toLowerCase().replace(/\s+/g, '-');
 
 export const metadata: Metadata = generatePageSEO({
@@ -137,8 +133,6 @@ export const metadata: Metadata = generatePageSEO({
 export default function PostsIndexPage() {
   const posts = getAllPosts();
   const categories = getPostCategories().filter((c) => posts.some((p) => p.category === c));
-  const totalWords = posts.reduce((n, p) => n + words(p.content), 0);
-  const featured = posts.filter((p) => p.featured).slice(0, 3);
 
   return (
     <MontserratScope className="-mb-20">
@@ -183,7 +177,7 @@ export default function PostsIndexPage() {
         <ul className={`mx-auto mt-10 grid max-w-5xl grid-cols-2 ${EDGE} sm:grid-cols-4`}>
           {[
             { value: String(posts.length), label: 'guides' },
-            { value: `${Math.round(totalWords / 1000)},000`, label: 'words of research' },
+            { value: String(verified.items.length), label: 'menu prices copied from one store' },
             { value: String(categories.length), label: 'topics' },
             { value: String(HOURS_SAMPLE), label: 'store pages read for our hours data' },
           ].map((s) => (
@@ -238,43 +232,6 @@ export default function PostsIndexPage() {
         </ol>
       </section>
 
-      {/* ── Every guide in one line ────────────────────────────────────── */}
-      <section aria-labelledby="findings" className={`${WHITE} ${BAND}`}>
-        <SectionHead
-          id="findings"
-          title="Every guide, and what it found"
-          sub="The one number or fact each guide is built around. Open the guide for the working."
-        />
-        <div className={`relative mx-auto mt-10 max-w-5xl overflow-x-auto ${EDGE} ${WHITE}`}>
-          <table className="w-full min-w-[40rem] text-left text-[14.5px]">
-            <caption className="sr-only">Each guide and its key finding</caption>
-            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
-              <tr>
-                <th scope="col" className="w-[36%] px-4 py-3 font-bold">Guide</th>
-                <th scope="col" className="px-4 py-3 font-bold">What it found</th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y divide-[#E5E7EB] ${BODY}`}>
-              {categories.flatMap((cat) =>
-                posts
-                  .filter((p) => p.category === cat && FINDINGS[p.slug])
-                  .map((p) => (
-                    <tr key={p.slug} className="align-top">
-                      <th scope="row" className="px-4 py-3.5 font-normal">
-                        <span className="block text-[11.5px] font-bold uppercase tracking-[0.08em] text-brand">{cat}</span>
-                        <Link href={`/posts/${p.slug}`} className={`font-bold ${INK} hover:text-navy hover:underline`}>
-                          {p.title}
-                        </Link>
-                      </th>
-                      <td className="px-4 py-3.5 leading-relaxed">{FINDINGS[p.slug]}</td>
-                    </tr>
-                  )),
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       {/* ── Data pages ─────────────────────────────────────────────────── */}
       <section aria-labelledby="data" className={`${GRAY} ${BAND}`}>
         <SectionHead
@@ -299,16 +256,6 @@ export default function PostsIndexPage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* ── Featured ───────────────────────────────────────────────────── */}
-      <section aria-labelledby="featured" className={`${WHITE} ${BAND}`}>
-        <SectionHead id="featured" title="Featured guides" sub="The three to read first if you order often." />
-        <div className="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((post, i) => (
-            <PostCard key={post.slug} post={post} priority={i === 0} flat />
-          ))}
-        </div>
       </section>
 
       <AdSlot slotId="posts-index" className="bg-[#F9FAFB] py-4" />
@@ -338,11 +285,23 @@ export default function PostsIndexPage() {
               title={cat}
               sub={`${CATEGORY_NOTE[cat] ?? ''} ${inCat.length} guide${inCat.length === 1 ? '' : 's'}.`.trim()}
             />
-            <div className="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className={`mx-auto mt-10 max-w-5xl divide-y divide-[#E5E7EB] ${EDGE} ${WHITE}`}>
               {inCat.map((post) => (
-                <PostCard key={post.slug} post={post} flat />
+                <li key={post.slug} className="grid grid-cols-[6rem_1fr] gap-4 p-4 sm:grid-cols-[13rem_1fr] sm:gap-6 sm:p-5">
+                  <span className="relative block aspect-[4/3] self-start overflow-hidden sm:aspect-[16/9]">
+                    <Image src={post.image} alt={post.imageAlt} fill sizes="(max-width: 640px) 96px, 208px" className="object-cover" />
+                  </span>
+                  <div>
+                    <h3 className={`text-[16.5px] font-extrabold leading-snug ${INK} sm:text-[18px]`}>
+                      <Link href={`/posts/${post.slug}`} className="hover:text-navy hover:underline">
+                        {post.title}
+                      </Link>
+                    </h3>
+                    <p className={`mt-2 text-[15px] leading-relaxed ${BODY}`}>{FINDINGS[post.slug] ?? post.excerpt}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         );
       })}

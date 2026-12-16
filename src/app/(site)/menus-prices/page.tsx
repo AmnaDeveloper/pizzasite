@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import MenuItemCard from '@/components/MenuItemCard';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
+import MenuTable from '@/components/MenuTable';
 import PriceTag from '@/components/PriceTag';
 import {
   BAND,
@@ -44,7 +45,6 @@ const CRUMBS = [
 type Checked = { section: string; name: string; size?: string; price: number; calories?: string };
 const CHECKED = verified.items as Checked[];
 const N_CHECKED = CHECKED.length;
-const SECTIONS = [...new Set(CHECKED.map((i) => i.section))];
 const sectionLabel = (s: string) => (s === 'Pizza' ? 'Pizza (cheese)' : s);
 
 const find = (name: string) => CHECKED.find((i) => i.name === name);
@@ -275,41 +275,11 @@ export default function MenuIndexPage() {
           title={`All ${N_CHECKED} prices we checked`}
           sub="Exactly what the carryout cart showed, one of each item, with the calories and serving it printed."
         />
-        <div className={`relative mx-auto mt-10 max-w-5xl overflow-x-auto ${EDGE} ${WHITE}`}>
-          <table className="w-full min-w-[36rem] text-left text-[14.5px]">
-            <caption className="sr-only">
-              {BRAND.name} prices checked at {PRICE_SOURCE.store} on {checkedDate}
-            </caption>
-            <thead className="bg-navy text-[12px] uppercase tracking-[0.06em] text-white">
-              <tr>
-                <th scope="col" className={TH}>Item</th>
-                <th scope="col" className={TH}>Calories (as listed)</th>
-                <th scope="col" className={THR}>Price</th>
-              </tr>
-            </thead>
-            {SECTIONS.map((sec) => (
-              <tbody key={sec} className={`divide-y divide-[#E5E7EB] ${BODY}`}>
-                <tr className="bg-[#F9FAFB]">
-                  <th colSpan={3} scope="colgroup" className={`px-4 py-2 text-[12px] font-extrabold uppercase tracking-[0.1em] ${INK}`}>
-                    {sectionLabel(sec)}
-                  </th>
-                </tr>
-                {CHECKED.filter((i) => i.section === sec).map((i) => (
-                  <tr key={i.name} className="border-t border-[#E5E7EB]">
-                    <th scope="row" className={`px-4 py-2.5 font-semibold ${INK}`}>
-                      {i.name}
-                      {i.size ? <span className={`ml-1.5 text-[12.5px] font-medium ${MUTED}`}>{i.size}</span> : null}
-                    </th>
-                    <td className={`px-4 py-2.5 text-[13.5px] ${MUTED}`}>{i.calories || 'Not listed'}</td>
-                    <td className="px-4 py-2.5 text-right font-extrabold text-brand">
-                      <PriceTag price={i.price} verified />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            ))}
-          </table>
-        </div>
+        <MenuTable
+          rows={CHECKED}
+          caption={`${BRAND.name} prices checked at ${PRICE_SOURCE.store} on ${checkedDate}`}
+          labels={{ Pizza: 'Pizza (cheese)' }}
+        />
         <p className={`mx-auto mt-5 max-w-5xl text-[14px] leading-relaxed ${MUTED}`}>
           Method: {verified.method}. Nothing in this table is estimated.
         </p>

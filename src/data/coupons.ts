@@ -1,11 +1,11 @@
 import type { Coupon } from './types';
 
 /**
- * The Domino's US deals we could confirm, as of November 2026.
+ * The Domino's US deals we could confirm, as of December 17, 2026.
  *
  * Source: the wording on Domino's own deals page (seen through search
  * results) plus two regularly updated deal roundups — The Krazy Coupon Lady
- * (updated 1 Nov 2026) and EatDrinkDeals (9 Oct 2026). Deal prices were NOT
+ * (updated 10 Dec 2026) and EatDrinkDeals (9 Oct 2026). Deal prices were NOT
  * tested at a checkout, so the page labels them as reported prices.
  *
  * Only add a deal here when it can be confirmed the same way. This file used to
@@ -21,7 +21,7 @@ export const coupons: Coupon[] = [
     title: 'Carryout deal: large 1-topping pizza or 8-piece wings',
     desc:
       'A flat $7.99 at participating stores for a large 1-topping pizza, an 8-piece order of wings or boneless chicken, among the reported choices. Carryout only, and some stores charge more. Extra toppings cost extra. With no driver there is also no delivery fee and no tip.',
-    expiry: 'Reported as running in November 2026',
+    expiry: 'Reported as running on December 10, 2026',
     tags: ['carryout', 'single pizza', 'wings'],
     featured: true,
     howTo:
@@ -35,7 +35,7 @@ export const coupons: Coupon[] = [
     title: 'Mix & Match: two or more items at $6.99 each',
     desc:
       'Pick two or more items from the qualifying list (a medium 2-topping pizza, pasta, an oven-baked sandwich, Stuffed Cheesy Bread and more) and each one costs $6.99. Some locations charge more. Reported to work for delivery and carryout at participating stores. Since November 16, 2026, medium specialty pizzas are $9.99 each on the same deal.',
-    expiry: 'Reported as running in November 2026',
+    expiry: 'Reported as running on December 10, 2026',
     tags: ['bundle', 'two items', 'delivery'],
     featured: true,
     howTo:
@@ -49,7 +49,7 @@ export const coupons: Coupon[] = [
     title: 'Perfect Combo: two medium pizzas, bread bites and twists',
     desc:
       'Two medium 1-topping pizzas, 16-piece Parmesan Bread Bites and an 8-piece order of Cinnamon Twists for $19.99. Sources differ on whether a 2-liter drink is included, so check the tile at your store.',
-    expiry: 'Reported as running in November 2026',
+    expiry: 'Reported as running on December 10, 2026',
     tags: ['bundle', 'group', 'family'],
     featured: true,
     howTo:

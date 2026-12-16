@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -242,6 +243,16 @@ export default function StuffedCheesyBreadPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Break-even against Bread Bites */}
+      <Photo
+        src="/images/menu/cheesy-bread.webp"
+        alt="Photo of stuffed cheesy bread pulled apart showing melted cheese"
+        title="Eight pieces, $1.06 each"
+        layout="wide"
+        tone="white"
+      >
+        The $8.49 order comes with a marinara cup. At 160 calories a piece, four pieces make a 640-calorie plate, more than the Chicken Alfredo at the same $8.49.
+      </Photo>
+
       <section aria-labelledby="value" className={`${GRAY} ${BAND}`}>
         <Head
           id="value"

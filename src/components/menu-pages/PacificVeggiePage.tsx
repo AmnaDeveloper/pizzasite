@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -237,6 +238,16 @@ export default function PacificVeggiePage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Versus Spinach & Feta */}
+      <Photo
+        src="/images/menu/veggie-garden-pizza.jpg"
+        alt="Vegetable pizza topped with peppers, mushrooms and onions on a wooden board"
+        title="Same price as the meat pizzas"
+        layout="left"
+        tone="white"
+      >
+        Every large specialty in the cart was $19.99, so leaving the meat out does not make this one cheaper. What you save is calories: 310 a slice, against 360 for the MeatZZa and 370 for the ExtravaganZZa.
+      </Photo>
+
       <section aria-labelledby="versus" className={`${GRAY} ${BAND}`}>
         <Head id="versus" title="Pacific Veggie or Spinach & Feta?" sub="Two vegetable specialties at the same price, side by side." />
         <div className={`mx-auto mt-9 max-w-3xl overflow-hidden ${EDGE} ${WHITE}`}>

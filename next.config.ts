@@ -86,12 +86,17 @@ const nextConfig: NextConfig = {
         ['italian-sub-sandwich', 'oven-baked-sandwiches'],
         ['chocolate-lava-cake', 'lava-cake-flight'],
         ['cinnamon-twists', 'cinnamon-bread-bites'],
-        ['bottled-water-and-juice', 'bottled-drinks'],
+        ['bottled-water-and-juice', 'two-liter-soda'],
+        // Single bottles moved onto the drinks page on 2026-12-17.
+        ['bottled-drinks', 'two-liter-soda'],
       ].map(([from, to]) => ({
         source: `/menus-prices/${from}`,
         destination: `/menus-prices/${to}`,
         statusCode: 301 as const,
       })),
+      // Guides merged on 2026-12-17 because each pair answered one question.
+      { source: '/posts/how-much-to-tip-pizza-delivery-driver', destination: '/posts/delivery-fee-vs-tip-what-goes-to-driver', statusCode: 301 },
+      { source: '/posts/pizza-coupon-codes-explained', destination: '/posts/best-pizza-deals-this-month', statusCode: 301 },
       { source: '/menus-prices/buffalo-chicken-pizza', destination: '/menus-prices', statusCode: 301 },
       { source: '/menu', destination: '/menus-prices', statusCode: 301 },
       { source: '/menu-prices', destination: '/menus-prices', statusCode: 301 },

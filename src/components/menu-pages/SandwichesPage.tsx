@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -236,6 +237,16 @@ export default function SandwichesPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Protein */}
+      <Photo
+        src="/images/menu/italian-sub-sandwich.jpg"
+        alt="Italian sub sandwich with salami, ham, lettuce, tomato and peppers"
+        title="The menu counts half of it"
+        layout="wide"
+        tone="white"
+      >
+        Calories in the cart are per half sandwich. The Italian is listed at 420, so the whole $8.99 sandwich is 840. Double every sandwich figure before comparing it with a pasta or a slice.
+      </Photo>
+
       <section aria-labelledby="protein" className={`${WHITE} ${BAND}`}>
         <Head id="protein" title={`Protein for your ${usd(price)}`} sub="Whole sandwich, from the guide. All five cost the same, so more protein is more for the money." />
         <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-5">

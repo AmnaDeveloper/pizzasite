@@ -20,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/coupons', priority: 0.95, changeFrequency: 'daily' },
     { path: '/delivery-near-me', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/posts', priority: 0.85, changeFrequency: 'daily' },
+    { path: '/calculator', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/party-calculator', priority: 0.85, changeFrequency: 'monthly' },
     { path: '/rewards', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/hours', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/drinks', priority: 0.75, changeFrequency: 'weekly' },

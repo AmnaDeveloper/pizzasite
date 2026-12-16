@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight, CircleHelp } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -192,6 +193,16 @@ export default function CinnamonBreadBitesPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Cinnamon against the savory bites */}
+      <Photo
+        src="/images/menu/cinnamon-twists.jpg"
+        alt="Cinnamon sugar dough pieces with a small bowl of icing dip"
+        title="The cup counts as four bites"
+        layout="right"
+        tone="white"
+      >
+        Four bites are 230 calories and the icing cup is 220. Two people who share the box and finish the cup have about 570 calories each; without it, 460.
+      </Photo>
+
       <section aria-labelledby="flavors" className={`${WHITE} ${BAND}`}>
         <Head id="flavors" title="Cinnamon or Garlic, same price" sub="Four pieces of each. Calories from the cart; sodium and sugar from the guide." />
         <div className={`mx-auto mt-8 max-w-3xl overflow-hidden ${EDGE}`}>

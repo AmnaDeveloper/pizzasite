@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight, Flame } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -328,6 +329,16 @@ export default function PepperoniPizzaPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* ── Calories ─────────────────────────────────────────────────────── */}
+      <Photo
+        src="/images/menu/pepperoni-pizza.webp"
+        alt="Photo of a baked pepperoni pizza with melted mozzarella"
+        title="The pizza the $7.99 deal was made for"
+        layout="wide"
+        tone="white"
+      >
+        Pepperoni on a large is one topping, so it fits the carryout deal as it stands. A second topping takes it outside the one-topping price, and stores can charge extra for it.
+      </Photo>
+
       <section aria-labelledby="calories" className={`${GRAY} ${BAND}`}>
         <SectionHead
           align="left"

@@ -59,6 +59,7 @@ const TIMELINE = [
   ['2026-11-27', `Every menu item page rebuilt around ${BRAND.name} Nutrition Guide.`],
   ['2026-11-30', `${STORE_PAGES} store pages read to work out real opening hours.`],
   ['2026-12-01', 'Every guide rewritten around its own data, and a public corrections list started.'],
+  ['2026-12-17', 'Order and party calculators added, store hours searchable by state, overlapping guides merged.'],
 ];
 
 const SOURCES = [

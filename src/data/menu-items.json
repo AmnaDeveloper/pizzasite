@@ -1237,10 +1237,10 @@
     "id": "mi-19",
     "slug": "two-liter-soda",
     "category": "Drinks",
-    "title": "2-Liter Soda",
-    "description": "Coke, Diet Coke, Cherry Coke, Sprite or Fanta Orange in a 2-liter for $4.49, about 6.6 cents an ounce. A whole bottle runs from 0 to about 900 calories.",
+    "title": "Drinks: 2-Liters, Water & Tea",
+    "description": "Five 2-liter sodas at $4.49, about 6.6 cents an ounce, and 20 oz Dasani water or Gold Peak Sweet Tea at $3.49. For two or more people a 2-liter costs less.",
     "fullContent": "<p>A two-liter bottle cost $4.49 in our check — noticeably more than the same bottle in a supermarket. That is not a scandal — it is a convenience charge, and it is the single easiest line item to remove from a pizza order if you are trying to cut the total.</p><h2>Where it fits on value</h2><p>Poor, as a standalone purchase. If a deal on your store page happens to include a drink, take it; otherwise consider whether you have a shop on your street.</p><h2>Ordering notes</h2><p>It arrives at whatever temperature the store's stock is kept at, which is often room temperature rather than chilled. If cold drinks matter, ask when ordering — some stores keep chilled stock and some do not.</p><p>One two-liter bottle serves roughly six to eight glasses. For a group of four it is the right amount; for two people it is more than you will finish.</p><h2>A cheaper approach</h2><p>Ordering food for delivery and drinks from a shop cuts about 8% off a $55 family order per bottle without giving up any food. It is the least painful saving available on a pizza order.</p>",
-    "price": 4.49,
+    "price": 3.49,
     "currency": "USD",
     "calories": 140,
     "caloriesNote": "Per 12 fl oz of Coke, as listed in the official cart; Diet Coke is 0.",
@@ -1280,6 +1280,18 @@
         "detail": "2 liter",
         "price": 4.49,
         "verified": true
+      },
+      {
+        "name": "Dasani water",
+        "detail": "20 fl oz bottle",
+        "price": 3.49,
+        "verified": true
+      },
+      {
+        "name": "Gold Peak Sweet Tea",
+        "detail": "Single bottle, 190 calories",
+        "price": 3.49,
+        "verified": true
       }
     ],
     "faqs": [
@@ -1301,60 +1313,9 @@
       }
     ],
     "related": [
-      "bottled-drinks",
       "bread-bites",
       "classic-cheese-pizza"
-    ]
-  },
-  {
-    "id": "mi-20",
-    "slug": "bottled-drinks",
-    "category": "Drinks",
-    "title": "Bottled Water & Sweet Tea",
-    "description": "A 20 oz Dasani water or a Gold Peak Sweet Tea for $3.49 each. The tea carries 48 g of added sugar; for two or more people a 2-liter costs less.",
-    "fullContent": "<p>The single-bottle drinks are for one-person orders and for people who do not want two liters of soda in the fridge afterwards. In our check a 20-ounce Dasani and a Gold Peak Sweet Tea both cost $3.49.</p><h2>Where it fits on value</h2><p>A 20-ounce bottle at $3.49 costs almost as much as a two-liter at $4.49 while holding less than a third of the liquid. For one person that is a fair trade for convenience; for two or more, the two-liter is far better value.</p><h2>Ordering notes</h2><p>What a store keeps in its cooler varies more than any other part of the menu, so check what your store actually lists. Water is the one item we would suggest simply not ordering: it is the line on the board with the biggest gap between price and what it costs you at home.</p>",
-    "price": 3.49,
-    "currency": "USD",
-    "calories": 0,
-    "caloriesNote": "Dasani water has none; Gold Peak Sweet Tea is 190 per bottle, as listed in the official cart.",
-    "image": "/images/menu/bottled-water-and-juice.jpg",
-    "imageAlt": "Bottles of water and assorted fruit juices on a table",
-    "ingredients": [
-      "Bottled water or tea"
     ],
-    "allergens": [],
-    "sizes": [
-      {
-        "name": "Dasani water",
-        "detail": "20 fl oz bottle",
-        "price": 3.49,
-        "verified": true
-      },
-      {
-        "name": "Gold Peak Sweet Tea",
-        "detail": "Single bottle, 190 calories",
-        "price": 3.49,
-        "verified": true
-      }
-    ],
-    "faqs": [
-      {
-        "question": "How much is a bottle of water at Domino’s?",
-        "answer": "$3.49 for a 20-ounce Dasani at the Columbus, Ohio store we checked on 25 October 2026 — the same as a Gold Peak Sweet Tea."
-      },
-      {
-        "question": "Is a bottle better value than a two-liter?",
-        "answer": "No: $3.49 for 20 ounces against $4.49 for 2 liters (about 68 ounces). The bottle only makes sense for one person."
-      },
-      {
-        "question": "How many calories are in the sweet tea?",
-        "answer": "190 per bottle, as listed in the official cart. The water has none."
-      }
-    ],
-    "related": [
-      "two-liter-soda",
-      "cinnamon-bread-bites",
-      "bread-bites"
-    ]
+    "seoName": "Drinks"
   }
 ]

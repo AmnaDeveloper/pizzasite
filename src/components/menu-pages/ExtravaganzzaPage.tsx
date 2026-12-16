@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { PRICE_SOURCE } from '@/lib/site-config';
@@ -281,6 +282,16 @@ export default function ExtravaganzzaPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Weight */}
+      <Photo
+        src="/images/menu/loaded-supreme-pizza.webp"
+        alt="Fully loaded pizza with pepperoni, sausage, peppers, onions and olives"
+        title="Nine toppings, $2.50 a slice"
+        layout="wide"
+        tone="white"
+      >
+        A large cut in eight comes to about $2.50 a slice at the $19.99 we saw in the cart, and 370 calories. Only the Spicy Chicken Bacon Ranch, at 410, was listed higher among the specialties.
+      </Photo>
+
       <section aria-labelledby="weight" className={`${GRAY} ${BAND}`}>
         <Head
           tag="Weight"

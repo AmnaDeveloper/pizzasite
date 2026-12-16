@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Photo from './Photo';
 import { Droplet, Flame, Grid3x3, Scissors } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
 import { getMenuItem } from '@/lib/content';
@@ -310,6 +311,16 @@ export default function HandTossedPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* ── Step 3: free changes ─────────────────────────────────────────── */}
+      <Photo
+        src="/images/menu/hand-tossed-build-your-own.jpg"
+        alt="Hand-tossed cheese pizza with a puffy golden crust, one slice pulled away"
+        title="Three sizes, no extra large"
+        layout="left"
+        tone="white"
+      >
+        Hand Tossed comes in small, medium and large. If you want 16 inches you have to switch to the New York Style crust, which is why this page prices builds only up to 14 inches.
+      </Photo>
+
       <section aria-labelledby="step-free" className={`${GRAY} ${BAND} scroll-mt-24`}>
         <StepHead
           n={3}

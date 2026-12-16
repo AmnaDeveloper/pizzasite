@@ -12,7 +12,7 @@ export const authors: Author[] = [
     name: 'Amna Sadam',
     role: 'Co-Founder',
     bio:
-      "Amna co-founded this site to answer one question honestly: what does a chain pizza order actually cost once every fee and surcharge is counted, and which order of clicks gets you the better deal. She sets the direction for what gets covered and signs off on every guide before it publishes.",
+      "Amna co-founded this site to answer one question honestly: what does a chain pizza order actually cost once every fee and surcharge is counted, and which order of clicks gets you the better deal. She sets the direction for what gets covered.",
     credentials:
       'Oversees the site end to end: what gets published and how corrections are handled. Her standing rule for this site: show the working behind every figure, and say plainly when a number is an estimate.',
     avatar: '/images/authors/amna-sadam.png',
@@ -23,9 +23,9 @@ export const authors: Author[] = [
     name: 'Maha Iqbal',
     role: 'Content Lead',
     bio:
-      'Maha leads day-to-day content on the site: the deal breakdowns, delivery and ordering guides, and the menu, price and calorie pages. She writes each guide from scratch rather than reusing what other sites already say, and works the arithmetic through on the page so readers can check it.',
+      'Maha leads day-to-day content on the site: the deal breakdowns, delivery and ordering guides, and the menu, price and calorie pages. She keeps the arithmetic on the page so readers can check it.',
     credentials:
-      'Reviews and edits every guide before it goes live, and labels calorie and price figures as estimates wherever they have not been confirmed.',
+      'Looks after the price and calorie data, and labels figures as estimates wherever they have not been confirmed.',
     avatar: '/images/authors/maha-iqbal.png',
     avatarAlt: 'Avatar tile for Maha Iqbal, Content Lead',
   },

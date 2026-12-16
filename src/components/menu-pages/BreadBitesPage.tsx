@@ -1,5 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
+import Photo from './Photo';
 import { ArrowRight, Coins, Droplet, Info, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Faq, MenuItem } from '@/data/types';
@@ -262,6 +263,16 @@ export default function BreadBitesPage({ item }: { item: MenuItem }) {
       </section>
 
       {/* Dips */}
+      <Photo
+        src="/images/menu/garlic-parmesan-breadsticks.jpg"
+        alt="Garlic bread pieces with a pot of marinara dipping sauce"
+        title="37 cents each"
+        layout="left"
+        tone="gray"
+      >
+        Sixteen for $5.99. Four of them are 210 calories, so two people sharing a box get eight each and 420 calories, before any dip.
+      </Photo>
+
       <section aria-labelledby="dips" className={`${WHITE} ${BAND}`}>
         <Head
           icon={Droplet}
