@@ -290,7 +290,7 @@ export default function LoadedChickenPage({ item }: { item: MenuItem }) {
         layout="left"
         tone="white"
       >
-        All four were $8.99 for eight pieces, so the choice is about taste and calories: Classic Hot Buffalo and Spicy Jalapeño-Pineapple are listed at 200, Sweet BBQ Bacon at 230 and Crispy Bacon &amp; Tomato at 270.
+        All four were $8.99 for eight pieces, so the choice is about taste and calories: Classic Hot Buffalo and Spicy Jalapeño-Pineapple come to about 380 an order, Sweet BBQ Bacon to 420 and Crispy Bacon &amp; Tomato to 520.
       </Photo>
 
       <section aria-labelledby="history" className={`${GRAY} ${BAND}`}>

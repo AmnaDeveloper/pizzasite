@@ -407,7 +407,7 @@ export default function BreadBitesPage({ item }: { item: MenuItem }) {
               <strong className={INK}>Published:</strong> weight, sodium and dipping cup calories from the {BRAND.name}{' '}
               Nutrition Guide, {GUIDE_DATE}. Daily value from the FDA.{' '}
               <strong className={INK}>Announced:</strong> 16 and 32-piece orders and Mix {'&'} Match for 32 pieces,{' '}
-              {BRAND.name}, September 2, 2025. Nothing on this page is estimated.
+              {BRAND.name}, September 2, 2025. The Rewards percentages are our estimate.
             </p>
           </div>
         </div>

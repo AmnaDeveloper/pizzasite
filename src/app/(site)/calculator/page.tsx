@@ -179,7 +179,7 @@ export default function CalculatorPage() {
             `Your store’s prices. ${CHECKED} of ${CALC_ITEMS.length} are from the cart of ${PRICE_SOURCE.store} on ${formatLongDate(PRICE_SOURCE.checkedOn)}; the large 1-topping, medium 2-topping and medium specialty prices are estimates.`,
             'Whether your store runs both deals, charges more for them, or limits how many you can use. Deal prices are as reported on December 10, 2026.',
             'How your state taxes food and delivery. It taxes the food only, at the rate you set.',
-            'Limited-time sales. During a 50% off week, specialty pizzas cost about half the price shown.',
+            'The 32-piece Bread Bites in Mix & Match, because we have no menu price for them. Limited-time sales. During a 50% off week, specialty pizzas cost about half the price shown.',
           ]}
         />
         <p className={`mx-auto mt-8 max-w-3xl text-center text-[15.5px] ${BODY}`}>

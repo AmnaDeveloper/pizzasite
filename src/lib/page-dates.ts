@@ -17,13 +17,13 @@ export const PAGE_DATES = {
   '/hours': '2026-12-17',
   '/drinks': '2026-12-17',
   '/store-locator': '2026-12-01',
-  '/about': '2026-12-01',
+  '/about': '2026-12-17',
   '/team': '2026-12-17',
   '/contact': '2026-12-17',
   '/privacy-policy': '2026-12-01',
   '/terms': '2026-12-01',
   '/cookies': '2026-12-01',
-  '/disclaimer': '2026-12-01',
+  '/disclaimer': '2026-12-17',
   '/accessibility': '2026-12-17',
 } as const;
 

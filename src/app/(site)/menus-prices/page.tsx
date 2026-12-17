@@ -105,9 +105,9 @@ const SECTION_NOTE: Record<string, string> = {
   'Specialty Pizza':
     'Every large specialty pizza we checked cost $19.99, whether it carried four toppings or nine, so the most loaded ones give the most for the money. They are not part of the $7.99 carryout deal, which covers a 1-topping pizza.',
   'Build Your Own':
-    'A large hand-tossed cheese pizza was $13.99 in our check. With one or two toppings, build your own. With four or more, a $19.99 specialty pizza usually costs less. Hand tossed stops at large, and Handmade Pan comes as a 12-inch medium only.',
+    'A large hand-tossed cheese pizza was $13.99 in our check. With one or two toppings, build your own. Past four toppings, a $19.99 specialty pizza costs less by our estimate. Hand tossed stops at large, and Handmade Pan comes as a 12-inch medium only.',
   Sides:
-    'Sixteen Bread Bites for $5.99 cover about four people alongside pizza. Stuffed Cheesy Bread is $8.49 and is the better side to put in a $6.99 Mix & Match slot.',
+    'Sixteen Bread Bites for $5.99 cover about four people alongside pizza. In Mix & Match, $6.99 buys either the 32-piece Bread Bites or Stuffed Cheesy Bread, which is $8.49 on the menu.',
   Chicken:
     'The dearest way to feed a group: eight wings were $10.99, and part of what you pay for is bone. Loaded Chicken gives eight boneless pieces for $8.99.',
   'Pasta & Sandwiches':
@@ -115,7 +115,7 @@ const SECTION_NOTE: Record<string, string> = {
   Desserts:
     'Sixteen Cinnamon Bread Bites ($5.99) stretch further across a group than the three-cake Lava Cake Flight ($9.99). Lava cakes travel badly, so collect them if you can.',
   Drinks:
-    'The easiest line to cut. A 2-liter was $4.49 and a 20-ounce bottle $3.49, well above supermarket prices, so buying drinks elsewhere trims a family order without anyone eating less.',
+    'The easiest line to cut. A 2-liter was $4.49 and a 20-ounce bottle $3.49, so bringing your own takes that much off a family order without anyone eating less.',
 };
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -205,7 +205,7 @@ export default function MenuIndexPage() {
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy-dark via-navy-dark/90 to-navy-dark/40" />
         <div className="relative mx-auto max-w-5xl px-4 py-16 text-white sm:py-20">
           <p className="inline-block bg-brand px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em]">
-            {N_CHECKED} prices checked in store
+            {N_CHECKED} prices copied from one store’s cart
           </p>
           <h1 className="mt-5 max-w-2xl font-heading text-[2.3rem] font-extrabold uppercase leading-[1.05] sm:text-[3.3rem]">
             {BRAND.name} menu prices

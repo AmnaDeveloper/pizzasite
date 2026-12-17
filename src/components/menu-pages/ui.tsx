@@ -8,7 +8,7 @@ import { authors } from '@/data/authors';
 import type { Faq, MenuItem } from '@/data/types';
 import { absoluteUrl } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema, menuItemSchema } from '@/lib/seo/schema';
-import { BRAND, NOT_AFFILIATED_SHORT, SITE_URL } from '@/lib/site-config';
+import { BRAND, SITE_URL } from '@/lib/site-config';
 import { formatLongDate, toIsoDate } from '@/lib/utils/date';
 import verified from '../../../data/verified-prices-2026-10-25.json';
 
@@ -559,7 +559,6 @@ export function MoreLinks({ links }: { links: { href: string; label: string }[] 
           </li>
         ))}
       </ul>
-      <p className={`mx-auto mt-10 max-w-3xl text-[12.5px] ${MUTED}`}>{NOT_AFFILIATED_SHORT}</p>
     </nav>
   );
 }

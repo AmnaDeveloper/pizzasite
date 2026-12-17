@@ -250,7 +250,7 @@ export default function StuffedCheesyBreadPage({ item }: { item: MenuItem }) {
         layout="wide"
         tone="white"
       >
-        The $8.49 order comes with a marinara cup. At 160 calories a piece, four pieces make a 640-calorie plate, more than the Chicken Alfredo at the same $8.49.
+        Dipping cups were $0.99 extra in the cart. At 160 calories a piece, four pieces make a 640-calorie plate, more than the Chicken Alfredo at the same $8.49.
       </Photo>
 
       <section aria-labelledby="value" className={`${GRAY} ${BAND}`}>
@@ -286,7 +286,9 @@ export default function StuffedCheesyBreadPage({ item }: { item: MenuItem }) {
             An order is eight pieces, so it clears both bars, the calorie one only just. Eight Cheese pieces come to{' '}
             {orderCal.toLocaleString('en-US')} calories, {orderProtein} g of protein and about {orderGrams} g of food,
             against {bbOrderCal} calories, {bbOrderProtein} g of protein and about {bbOrderGrams} g for 16 Bread Bites. If
-            Mix {'&'} Match brings it to {usd(MIX_MATCH)}, as {BRAND.name} announced in 2023, it is the clear winner. The{' '}
+            Mix {'&'} Match brings it to {usd(MIX_MATCH)}, as {BRAND.name} announced in 2023, it beats those 16. The deal also
+            sells 32 Bread Bites for the same {usd(MIX_MATCH)}, though, and that is {(bbOrderCal * 2).toLocaleString('en-US')}{' '}
+            calories, so for sheer food the bites still win. The{' '}
             <Link href="/menus-prices/bread-bites" className={LINK}>
               Bread Bites page
             </Link>{' '}

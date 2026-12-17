@@ -88,7 +88,7 @@ const DEAL_SWAPS = [
   { item: 'Oven-baked sandwich', menu: checkedPrice('Chicken Bacon Ranch Sandwich'), deal: MIX, via: 'Mix & Match' },
   { item: 'Pasta or Mac & Cheese', menu: checkedPrice('Chicken Alfredo Pasta'), deal: MIX, via: 'Mix & Match' },
   { item: 'Stuffed Cheesy Bread', menu: checkedPrice('Stuffed Cheesy Bread'), deal: MIX, via: 'Mix & Match' },
-  { item: '16 Bread Bites', menu: checkedPrice('16-Piece Garlic Bread Bites'), deal: MIX, via: 'Mix & Match' },
+  { item: '32 Bread Bites, against two 16s', menu: 2 * checkedPrice('16-Piece Garlic Bread Bites'), deal: MIX, via: 'Mix & Match' },
   { item: '8 wings', menu: checkedPrice('8-piece Plain Wings'), deal: CARRYOUT, via: 'Carryout deal' },
 ];
 
@@ -121,7 +121,7 @@ const FAQS = [
   },
   {
     question: 'Should I put Bread Bites in Mix & Match?',
-    answer: `No. Mix & Match charges ${usd(MIX)} an item and 16 Bread Bites are ${usd(checkedPrice('16-Piece Garlic Bread Bites'))} on the menu, so the deal costs a dollar more. A sandwich saves ${usd(checkedPrice('Chicken Bacon Ranch Sandwich') - MIX)} and pasta or Stuffed Cheesy Bread ${usd(checkedPrice('Chicken Alfredo Pasta') - MIX)}.`,
+    answer: `Yes, if you will eat 32. Domino’s lists the 32-piece order in the deal at ${usd(MIX)}, against ${usd(2 * checkedPrice('16-Piece Garlic Bread Bites'))} for two orders of 16. For 16 only, buy them off the menu at ${usd(checkedPrice('16-Piece Garlic Bread Bites'))}. A sandwich saves ${usd(checkedPrice('Chicken Bacon Ranch Sandwich') - MIX)} and pasta or Stuffed Cheesy Bread ${usd(checkedPrice('Chicken Alfredo Pasta') - MIX)}.`,
   },
   {
     question: 'How many calories are in a Domino’s garlic dipping cup?',
@@ -267,7 +267,7 @@ export default function DrinksPage() {
           id="deals"
           align="left"
           title="Put it in a deal, or buy it off the menu?"
-          sub={`Mix & Match charges ${usd(MIX)} for every item, so cheap items lose money in it.`}
+          sub={`Mix & Match charges ${usd(MIX)} for every item, so the dearer the item, the more it saves.`}
         />
         <div className="mx-auto mt-9 grid max-w-5xl gap-px bg-[#E5E7EB] sm:grid-cols-2 lg:grid-cols-5">
           {DEAL_SWAPS.map((d) => {
@@ -289,7 +289,7 @@ export default function DrinksPage() {
           })}
         </div>
         <p className={`mx-auto mt-8 max-w-5xl text-[16px] leading-[1.75] ${BODY}`}>
-          The Bread Bites are the trap: a dollar more inside the deal than outside it. Wings, or
+          The Bread Bites in the deal are the 32-piece order. If you only want 16, the menu is a dollar cheaper. Wings, or
           boneless chicken, are the sides on the {usd(CARRYOUT)} carryout deal, which is carryout only. Since November
           16, 2026 a medium specialty pizza is {usd(9.99)} in Mix & Match; the full slot-by-slot sums
           are in our <Link href="/posts/mix-and-match-deal-explained" className={LINK}>Mix & Match guide</Link>,

@@ -314,11 +314,11 @@ export default function HandTossedPage({ item }: { item: MenuItem }) {
       <Photo
         src="/images/menu/hand-tossed-build-your-own.jpg"
         alt="Hand-tossed cheese pizza with a puffy golden crust, one slice pulled away"
-        title="Three sizes, no extra large"
+        title="Three sizes priced, up to 14 inches"
         layout="left"
         tone="white"
       >
-        Hand Tossed comes in small, medium and large. If you want 16 inches you have to switch to the New York Style crust, which is why this page prices builds only up to 14 inches.
+        We price Hand Tossed in small, medium and large. The nutrition guide also lists a 16-inch, but we have not seen it in a cart, so our extra large prices are for New York Style.
       </Photo>
 
       <section aria-labelledby="step-free" className={`${GRAY} ${BAND} scroll-mt-24`}>

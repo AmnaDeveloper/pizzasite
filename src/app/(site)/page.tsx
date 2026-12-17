@@ -214,7 +214,7 @@ const HOME_FAQS = [
   {
     question: `What is the cheapest way to order ${BRAND.name}?`,
     answer:
-      'Collect it yourself. Carryout removes the delivery fee and the tip, and it unlocks flat-rate offers that do not exist in delivery mode. Together that is about $13 to $19 on a large 1-topping pizza, depending on your store’s fee and your tip. The next biggest saving is ordering from a bundle rather than the standard menu, then dropping the drinks, which cost up to double what a supermarket charges.',
+      'Collect it yourself. Carryout removes the delivery fee and the tip, and it unlocks flat-rate offers that do not exist in delivery mode. Together that is about $13 to $19 on a large 1-topping pizza, depending on your store’s fee and your tip. The next biggest saving is ordering from a bundle rather than the standard menu, then leaving out the drinks: a 2-liter was $4.49.',
   },
   {
     question: `Which ${BRAND.name} pizza size is the best value?`,
@@ -226,7 +226,7 @@ const HOME_FAQS = [
   {
     question: `What sizes does ${BRAND.name} pizza come in?`,
     answer:
-      'Four: a 10-inch small, 12-inch medium, 14-inch large and 16-inch extra large. Not every crust comes in every size. Hand Tossed is sold from small to large, Crunchy Thin in medium and large, and Handmade Pan in medium only. We price the extra large on New York Style; the nutrition guide also lists a 16-inch Hand Tossed, so check your store’s builder for which crusts it offers in that size.',
+      'Four: a 10-inch small, 12-inch medium, 14-inch large and 16-inch extra large. Not every crust comes in every size. Hand Tossed is sold from small to large, Crunchy Thin in medium and large on our price list (the nutrition guide adds a small), and Handmade Pan in medium only. We price the extra large on New York Style; the nutrition guide also lists a 16-inch Hand Tossed, so check your store’s builder for which crusts it offers in that size.',
   },
   {
     question: `Which ${BRAND.name} crust has the fewest calories?`,
@@ -322,7 +322,7 @@ const SAVING_STEPS = [
   {
     icon: ReceiptText,
     title: 'Drop the drinks and check the fees line',
-    body: 'Drinks cost up to double supermarket prices, and the delivery fee is not a tip.',
+    body: 'A 2-liter was $4.49 in the cart we checked, and the delivery fee is not a tip.',
     saves: 'No drink markup, no surprise fees',
     href: '/posts/delivery-fee-vs-tip-what-goes-to-driver',
     image: '/images/posts/delivery-fee-vs-tip-what-goes-to-driver.jpg',
@@ -720,7 +720,7 @@ export default function HomePage() {
             title={`How to pay less for ${BRAND.name}: 5 steps`}
             intro="Ordered by how much each typically saves. None of them need a coupon code. They are about which buttons you press, and in what order."
             ctaHref="/posts/how-to-save-money-on-pizza-delivery"
-            ctaLabel="All 11 tactics"
+            ctaLabel="The full breakdown"
           />
 
           {/* Three steps on top, two centered underneath, all the same card. */}
@@ -870,7 +870,7 @@ export default function HomePage() {
             id="method"
             eyebrow="How we work"
             title="Where our numbers come from"
-            intro="Four rules every price and figure on this site has to pass, and the two people who check them."
+            intro="Four rules every price and figure on this site has to pass, and the two people behind them."
           />
           {/* Four rules as equal icon cards, then the two people who apply them. */}
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

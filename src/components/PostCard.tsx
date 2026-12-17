@@ -8,11 +8,14 @@ export default function PostCard({
   post,
   priority = false,
   flat = false,
+  brief = false,
 }: {
   post: Post;
   priority?: boolean;
   /** Square edges and the #E5E7EB border used on the redesigned pages. */
   flat?: boolean;
+  /** Title only, for "related" rows where the summary would repeat across pages. */
+  brief?: boolean;
 }) {
   return (
     <article
@@ -47,9 +50,9 @@ export default function PostCard({
             {post.title}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 flex-1 text-[14px] leading-relaxed text-ink-muted">
-          {post.excerpt}
-        </p>
+        {brief ? null : (
+          <p className="mt-2 line-clamp-2 flex-1 text-[14px] leading-relaxed text-ink-muted">{post.excerpt}</p>
+        )}
 
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-[13px] text-ink-muted">
           <time dateTime={toIsoDate(post.dateModified)}>

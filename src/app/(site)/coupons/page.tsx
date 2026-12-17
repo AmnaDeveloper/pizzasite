@@ -88,6 +88,9 @@ const MORE_PCT = LARGE_PD ? Math.round((CARRY_PD / LARGE_PD - 1) * 100) : 0;
 const GROUPS = [1, 2, 3, 4, 6, 8];
 function pickedUp(people: number) {
   const larges = Math.ceil(people / 3);
+  // Mix & Match can be collected too, and for four people it is the cheaper of the two.
+  const mix = delivered(people);
+  if (mix.total < larges * CARRYOUT) return mix;
   return { text: `${larges} large ${larges === 1 ? 'pizza' : 'pizzas'} on the carryout deal`, total: larges * CARRYOUT };
 }
 function delivered(people: number) {
@@ -98,13 +101,14 @@ function delivered(people: number) {
 const atMenu = (people: number) => (LARGE ? Math.ceil(people / 3) * LARGE.price : 0);
 
 /* ── Mix & Match: what each slot saves ──────────────────────────────────── */
-type Slot = { item: string; href: string; size?: Size; est?: number };
+type Slot = { item: string; href: string; size?: Size; est?: number; note?: string };
 const SLOTS: Slot[] = [
   { item: 'Medium 2-topping pizza', href: '/menus-prices/classic-cheese-pizza', est: REWARD_VALUE_EST },
+  // The deal order is the 32-piece (Domino's, September 2, 2025); compared with two checked 16s.
+  { item: '32-piece Bread Bites', href: '/menus-prices/bread-bites', est: BITES ? BITES.price * 2 : 11.98, note: 'as two 16s' },
   { item: 'Oven-baked sandwich', href: '/menus-prices/oven-baked-sandwiches', size: SANDWICH },
   { item: 'Stuffed Cheesy Bread', href: '/menus-prices/stuffed-cheesy-bread', size: SCB },
   { item: 'Chicken Alfredo pasta', href: '/menus-prices/chicken-alfredo-pasta', size: PASTA },
-  { item: '16-piece Bread Bites', href: '/menus-prices/bread-bites', size: BITES },
 ];
 const slotPrice = (s: Slot) => s.size?.price ?? s.est ?? 0;
 
@@ -195,7 +199,7 @@ const CODE_STEPS = [
 const WARNINGS = [
   {
     title: 'The item would cost less at menu price',
-    body: `16 Bread Bites are ${BITES ? usd(BITES.price) : '$5.99'} on the menu. Put them in a $6.99 Mix & Match slot and you pay a dollar more for the same food.`,
+    body: `16 Bread Bites are ${BITES ? usd(BITES.price) : '$5.99'} on the menu. The $6.99 Mix & Match order is 32, so if you only want 16, the deal costs a dollar more.`,
   },
   {
     title: 'The deal is delivery and the fee is not counted',
@@ -222,7 +226,7 @@ const FAQS = [
   },
   {
     question: `How much is the ${BRAND.name} Mix & Match deal?`,
-    answer: `$6.99 each when you buy two or more qualifying items, with higher prices at some locations. It saves the most on a medium 2-topping pizza (about ${usd(REWARD_VALUE_EST - MIX)} by our estimate) and the least on pasta or Stuffed Cheesy Bread (${PASTA ? usd(PASTA.price - MIX) : '$1.50'}). Bread Bites cost less outside the deal.`,
+    answer: `$6.99 each when you buy two or more qualifying items, with higher prices at some locations. It saves the most on a medium 2-topping pizza (about ${usd(REWARD_VALUE_EST - MIX)} by our estimate) and the least on pasta or Stuffed Cheesy Bread (${PASTA ? usd(PASTA.price - MIX) : '$1.50'}). The 32-piece Bread Bites save about $4.99 against two orders of 16.`,
   },
   {
     question: 'What comes with the Perfect Combo?',
@@ -230,7 +234,7 @@ const FAQS = [
   },
   {
     question: `What is the cheapest way to feed four people at ${BRAND.name}?`,
-    answer: `Two carryout large pizzas at $7.99 each, ${usd(CARRYOUT * 2)} in all, if your store lets you use the deal twice. For delivery, two Mix & Match medium pizzas cost ${usd(MIX * 2)}, and the Perfect Combo costs ${usd(COMBO)} with two sides added. At menu price two large cheese pizzas were ${LARGE ? usd(LARGE.price * 2) : '$27.98'} at the store we checked.`,
+    answer: `Two Mix & Match medium pizzas, ${usd(MIX * 2)} picked up or before the fee and tip for delivery. Two carryout larges at $7.99 each cost ${usd(CARRYOUT * 2)} if your store lets you use the deal twice, and are 36% more pizza. The Perfect Combo costs ${usd(COMBO)} and adds two sides. At menu price two large cheese pizzas were ${LARGE ? usd(LARGE.price * 2) : '$27.98'} at the store we checked.`,
   },
   {
     question: 'Do deal orders earn Domino’s Rewards points?',
@@ -242,7 +246,7 @@ const FAQS = [
   },
   {
     question: `Can I use two ${BRAND.name} coupons on one order?`,
-    answer: 'Not on the same item. Each item takes one deal price. You can put different items on different deals in one basket, such as a carryout pizza and a separate side at menu price.',
+    answer: 'We could not confirm a national rule. One item takes one deal price, and stores can limit which deals combine, so add both and check that each discount shows in the cart total.',
   },
   {
     question: `Does ${BRAND.name} have a happy hour?`,
@@ -520,8 +524,8 @@ export default function CouponsPage() {
         </div>
         <div className={`mx-auto mt-6 max-w-3xl space-y-4 text-[15.5px] leading-[1.75] ${BODY}`}>
           <p>
-            Picking up wins at every group size, and the gap grows with the group: for eight people it is{' '}
-            {usd(delivered(8).total - pickedUp(8).total)} before the delivery fee and tip, which add more on top. The
+            Picking up is never dearer. For four people the cheapest food is the same two Mix {'&'} Match mediums either
+            way; for eight, picking up saves {usd(delivered(8).total - pickedUp(8).total)}. Delivery then adds its fee and a tip. The
             no-deal column is large cheese pizzas at the {LARGE ? usd(LARGE.price) : '$13.99'} menu price we checked.
           </p>
           <p>
@@ -552,32 +556,31 @@ export default function CouponsPage() {
           {SLOTS.map((s, i) => {
             const price = slotPrice(s);
             const save = price - MIX;
-            const loss = save < 0;
             return (
               <Link
                 key={s.item}
                 href={s.href}
-                className={`flex flex-col ${EDGE} ${i === 0 ? 'border-t-4 border-t-brand' : ''} ${loss ? WHITE : GRAY} px-4 py-5 text-center transition-colors hover:border-navy`}
+                className={`flex flex-col ${EDGE} ${i === 0 ? 'border-t-4 border-t-brand' : ''} ${GRAY} px-4 py-5 text-center transition-colors hover:border-navy`}
               >
-                <p className={`text-[12px] font-bold uppercase tracking-[0.1em] ${loss ? MUTED : i === 0 ? 'text-brand' : MUTED}`}>
-                  {loss ? 'Skip' : i === 0 ? 'Best slot' : 'Small saving'}
+                <p className={`text-[12px] font-bold uppercase tracking-[0.1em] ${i === 0 ? 'text-brand' : MUTED}`}>
+                  {i === 0 ? 'Best slot' : i === 1 ? 'Good slot' : 'Small saving'}
                 </p>
                 <h3 className={`mt-2 text-[15px] font-extrabold uppercase leading-snug ${INK}`}>{s.item}</h3>
-                <p className={`mt-3 font-heading text-[1.8rem] font-extrabold leading-none ${loss ? MUTED : 'text-brand'}`}>
-                  {loss ? `+${usd(-save)}` : usd(save)}
+                <p className={`mt-3 font-heading text-[1.8rem] font-extrabold leading-none text-brand`}>
+                  {usd(save)}
                 </p>
                 <p className={`mt-2 text-[13px] ${MUTED}`}>
-                  {loss ? 'dearer on the deal' : 'saved'} · menu{' '}
-                  {s.size ? <PriceTag price={s.size.price} verified={s.size.verified} /> : `${usd(price)} est.`}
+                  saved · menu{' '}
+                  {s.size ? <PriceTag price={s.size.price} verified={s.size.verified} /> : `${usd(price)} ${s.note ?? 'est.'}`}
                 </p>
               </Link>
             );
           })}
         </div>
         <p className={`mx-auto mt-6 max-w-3xl text-center text-[15.5px] leading-[1.75] ${BODY}`}>
-          A medium 2-topping pizza is the only slot that saves real money. Two of them cost {usd(MIX * 2)} on the deal
-          against about {usd(REWARD_VALUE_EST * 2)} by our estimate. Sandwiches, pasta and cheesy bread save a dollar or
-          two each. Our{' '}
+          A medium 2-topping pizza saves the most. Two of them cost {usd(MIX * 2)} on the deal
+          against about {usd(REWARD_VALUE_EST * 2)} by our estimate. The Bread Bites in the deal are the 32-piece order;
+          if you only want 16, they cost less off the menu. Sandwiches, pasta and cheesy bread save a dollar or two each. Our{' '}
           <Link href="/posts/mix-and-match-deal-explained" className={LINK}>
             Mix {'&'} Match guide
           </Link>{' '}
@@ -754,7 +757,7 @@ export default function CouponsPage() {
           <a href="https://thekrazycouponlady.com/tips/store-hacks/dominos-pizza-deals" className={LINK} rel="noopener" target="_blank">
             The Krazy Coupon Lady
           </a>{' '}
-          (updated November 1, 2026) and{' '}
+          (updated December 10, 2026) and{' '}
           <a href="https://www.eatdrinkdeals.com/dominos-pizza-coupons-specials-2/" className={LINK} rel="noopener" target="_blank">
             EatDrinkDeals
           </a>{' '}

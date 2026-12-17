@@ -166,7 +166,7 @@ const FAQS = [
   },
   {
     question: 'Does the delivery fee go to the driver?',
-    answer: 'Third-party guides report that it does not. The fee is a store charge. The tip is what reaches the driver, so cutting the tip because you paid a fee takes money from the driver, not the store.',
+    answer: 'No. Domino’s says its delivery charge is not a tip. The fee goes to the store. The tip is what reaches the driver, so cutting the tip because you paid a fee takes money from the driver, not the store.',
   },
   {
     question: `Is the ${BRAND.name} $7.99 deal available for delivery?`,
@@ -386,7 +386,7 @@ export default function DeliveryNearMePage() {
         </div>
         <p className={`mx-auto mt-4 max-w-3xl text-center text-[13.5px] leading-relaxed ${MUTED}`}>
           The real gap is a little larger: our {usd(LARGE_P)} is a cheese pizza with no topping, while the carryout deal
-          includes one The family row assumes your store lets you use the carryout deal three times in one order;
+          includes one. The family row assumes your store lets you use the carryout deal three times in one order;
           check by adding the items before you pay.
         </p>
       </section>
@@ -588,9 +588,9 @@ export default function DeliveryNearMePage() {
         <p className={`mx-auto mt-6 max-w-3xl text-center text-[15px] leading-relaxed ${BODY}`}>
           Not sure what to tip? Our{' '}
           <Link href="/posts/delivery-fee-vs-tip-what-goes-to-driver" className={LINK}>
-            fee or tip explainer
+            fee and tip guide
           </Link>{' '}
-          cover what reaches the driver.
+          covers what reaches the driver.
         </p>
       </section>
 

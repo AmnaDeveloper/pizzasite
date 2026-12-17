@@ -202,7 +202,7 @@ export default function AboutPage() {
           ))}
         </div>
         <p className={`mx-auto mt-10 max-w-5xl text-[16px] leading-[1.75] ${BODY}`}>
-          Every figure on the site carries one of four labels, checked, published, reported or estimate, and
+          We sort figures into four kinds, checked, published, reported or estimate, and
           the <Link href="/disclaimer" className={LINK}>disclaimer</Link> explains how far to trust each. Prices
           come from one store on purpose. {priceSourceSentence()}
         </p>
@@ -218,7 +218,7 @@ export default function AboutPage() {
             {[
               ['What pays', 'Display ads served by Google. That is the whole income.'],
               ['What does not', 'No affiliate links, no commission on orders, no sponsored pages, nothing from Domino’s.'],
-              ['Why it matters', 'We earn nothing more if your order is bigger, so we can say plainly when an item is poor value, like Bread Bites inside Mix & Match.'],
+              ['Why it matters', 'We earn nothing more if your order is bigger, so we can say plainly when an item is poor value, like wings when you are feeding a group.'],
             ].map(([t, d]) => (
               <div key={t} className="bg-navy-dark p-6">
                 <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-white/70">{t}</p>
@@ -255,8 +255,8 @@ export default function AboutPage() {
           <div>
             <SectionHead id="people" align="left" title="Who runs it" />
             <p className={`mt-4 text-[16px] leading-[1.75] ${BODY}`}>
-              Two people: one writes each guide, the other checks every figure in it. Everything each has
-              written, how a guide is checked, and the list of corrections are on the{' '}
+              Two people, both named on the site. The guides each is responsible for, how the figures are
+              sourced, and the list of corrections are on the{' '}
               <Link href="/team" className={LINK}>team page</Link>.
             </p>
           </div>

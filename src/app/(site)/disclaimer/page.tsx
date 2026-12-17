@@ -81,7 +81,7 @@ export default function DisclaimerPage() {
         <SectionHead
           id="kinds"
           title="Four kinds of figure"
-          sub="Every number on the site is one of these. The label tells you how far to trust it."
+          sub="We sort our figures into these kinds. The label tells you how far to trust each one."
         />
         <div className="mx-auto mt-10 grid max-w-5xl gap-px bg-[#E5E7EB] md:grid-cols-2">
           {KINDS.map((k) => (

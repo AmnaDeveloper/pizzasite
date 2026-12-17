@@ -385,7 +385,7 @@ export default function PhillyPizzaPage({ item }: { item: MenuItem }) {
         <p>
           Two sandwiches or one pizza: each is one order, and each earns the reported 10 points. On the{' '}
           {usd(sandwich.price * 2)} sandwich order that is about {rewardPct(sandwich.price * 2)}% back, and on the{' '}
-          {usd(pizza.price)} pizza about {rewardPct(pizza.price)}%, so rewards barely change the group-size maths above.
+          {usd(pizza.price)} pizza about {rewardPct(pizza.price)}%, so rewards barely change the group-size math above.
         </p>
       </RewardsMath>
 

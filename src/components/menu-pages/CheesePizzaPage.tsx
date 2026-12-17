@@ -22,7 +22,7 @@ import { authors } from '@/data/authors';
 import type { Faq, MenuItem } from '@/data/types';
 import { absoluteUrl } from '@/lib/seo-config';
 import { breadcrumbSchema, faqSchema, menuItemSchema } from '@/lib/seo/schema';
-import { BRAND, NOT_AFFILIATED_SHORT, PRICE_SOURCE, SITE_URL } from '@/lib/site-config';
+import { BRAND, PRICE_SOURCE, SITE_URL } from '@/lib/site-config';
 import { formatLongDate, toIsoDate } from '@/lib/utils/date';
 import verified from '../../../data/verified-prices-2026-10-25.json';
 import { CHEESE_PIZZA_UPDATED } from './dates';
@@ -656,7 +656,6 @@ export default function CheesePizzaPage({ item }: { item: MenuItem }) {
             </li>
           ))}
         </ul>
-        <p className="mx-auto mt-10 max-w-3xl text-[12.5px] text-[#6B7280]">{NOT_AFFILIATED_SHORT}</p>
       </nav>
     </div>
   );

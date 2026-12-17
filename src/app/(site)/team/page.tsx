@@ -60,6 +60,13 @@ const initials = (name: string) =>
 const CORRECTIONS = [
   {
     date: '2026-12-17',
+    page: 'Mix & Match guide',
+    href: '/posts/mix-and-match-deal-explained',
+    was: 'Said Bread Bites cost a dollar more inside Mix & Match than off the menu.',
+    now: 'The deal order is the 32-piece, per Domino’s September 2025 release. It saves about $4.99 against two orders of 16.',
+  },
+  {
+    date: '2026-12-17',
     page: 'Deals guide',
     href: '/posts/best-pizza-deals-this-month',
     was: 'Said no national sale had been announced after October 11, 2026.',
@@ -90,8 +97,8 @@ const CORRECTIONS = [
     date: '2026-12-01',
     page: 'Delivery fee guide',
     href: '/posts/delivery-fee-vs-tip-what-goes-to-driver',
-    was: 'Repeated the tipping advice from our tipping guide almost word for word.',
-    now: 'Rebuilt around driver pay: state cash wages from the Department of Labor and mileage court cases.',
+    was: 'Covered the same tipping question as a second guide.',
+    now: 'Merged into one guide, rebuilt around driver pay: state cash wages from the Department of Labor and mileage court cases.',
   },
 ];
 
@@ -138,7 +145,7 @@ function peopleSchema() {
 
 export default function TeamPage() {
   const stats = [
-    { n: String(POSTS.length), label: 'guides, each signed by its writer' },
+    { n: String(POSTS.length), label: 'guides, each with a named author' },
     { n: String(CART_ITEMS), label: `prices copied from one ${BRAND.name} cart` },
     { n: String(STORE_PAGES), label: 'store pages read for opening hours' },
     { n: String(SOURCES.size), label: `outside sources linked, from ${SOURCE_SITES.size} sites` },

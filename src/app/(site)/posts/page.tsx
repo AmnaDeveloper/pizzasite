@@ -57,7 +57,7 @@ const FINDINGS: Record<string, string> = {
   'delivery-fee-vs-tip-what-goes-to-driver':
     'The fee goes to the store. In 18 states and territories a driver’s cash wage can be $2.13 an hour, so tip at least $5, then 15% to 20%.',
   'mix-and-match-deal-explained':
-    'Only a pizza slot saves real money, about $8.00; Bread Bites cost a dollar more in the deal. Since November 2026 a medium specialty is $9.99.',
+    'A pizza slot saves about $8.00 and the 32-piece Bread Bites $4.99; everything else saves $2.00 or less. Since November 2026 a medium specialty is $9.99.',
   'best-toppings-for-value':
     'One topping charge buys 144 g of chicken or beef on a large but only 72 g of pepperoni, and the first topping comes with less cheese.',
   'gluten-free-pizza-options-guide':

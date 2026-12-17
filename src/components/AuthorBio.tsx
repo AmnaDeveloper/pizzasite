@@ -4,30 +4,23 @@ import { BadgeCheck } from 'lucide-react';
 import type { Author } from '@/data/types';
 
 /**
- * Author card used at the foot of every article and on the team page.
- * Exists for E-E-A-T: readers should be able to see who wrote a guide and
- * what qualifies them to have written it.
+ * Who wrote the guide, in one line. The full biography lives on /team only, so
+ * the same paragraph is not repeated under every article.
  */
-export default function AuthorBio({
-  author,
-  variant = 'compact',
-}: {
-  author: Author;
-  variant?: 'compact' | 'full';
-}) {
+export default function AuthorBio({ author }: { author: Author }) {
   return (
     <section
       id={author.slug}
       aria-label={`About ${author.name}`}
-      className="scroll-mt-28 border border-[#E5E7EB] bg-[#F9FAFB] p-5 sm:p-6"
+      className="scroll-mt-28 border border-[#E5E7EB] bg-[#F9FAFB] p-4"
     >
-      <div className="flex flex-col gap-5 sm:flex-row">
+      <div className="flex items-center gap-4">
         <Image
           src={author.avatar}
           alt={author.avatarAlt}
-          width={96}
-          height={96}
-          className="h-20 w-20 shrink-0 rounded-full object-cover sm:h-24 sm:w-24"
+          width={56}
+          height={56}
+          className="h-14 w-14 shrink-0 rounded-full object-cover"
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -38,18 +31,9 @@ export default function AuthorBio({
             </span>
           </div>
 
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{author.bio}</p>
-
-          {variant === 'full' ? (
-            <p className="mt-3 border-l-2 border-brand pl-3 text-[15px] leading-relaxed text-ink-muted">
-              <strong className="text-ink">Why you can trust them: </strong>
-              {author.credentials}
-            </p>
-          ) : null}
-
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <Link href="/team" className="font-semibold text-navy hover:text-brand">
-              More from our team
+            <Link href={`/team#${author.slug}`} className="font-semibold text-navy hover:text-brand">
+              About {author.name}
             </Link>
             {author.email ? (
               <a

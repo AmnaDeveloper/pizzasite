@@ -206,7 +206,7 @@ const MISTAKES = [
 
 /** Rewards next to the other ways to cut the same order. Same figures as the home page. */
 const LEVERS = [
-  { lever: 'Switch to carryout', saving: '$13 to $18', effort: 'Pick it up yourself', href: '/posts/carryout-vs-delivery-which-is-cheaper' },
+  { lever: 'Switch to carryout', saving: '$13 to $19', effort: 'Pick it up yourself', href: '/posts/carryout-vs-delivery-which-is-cheaper' },
   { lever: 'Order from a deal, not the menu', saving: '$2 to $8', effort: 'Open the deals page first', href: '/coupons' },
   { lever: 'Buy drinks elsewhere', saving: '$2 to $5', effort: 'One extra stop', href: '/drinks' },
   { lever: 'Rewards points', saving: `About ${usd(PIZZA.price / 6)} an order`, effort: 'Sign in before you pay', href: '#value' },
@@ -223,7 +223,7 @@ const FAQS = [
   },
   {
     question: `What is the best ${BRAND.name} reward to spend points on?`,
-    answer: `By value per point, ${BEST.item} at ${BEST.points} points: ${usd(BEST.size!.price)} of food, about ${BEST.c.toFixed(0)} cents a point. The weakest is ${WORST.item.toLowerCase()} at ${WORST.points} points, about ${WORST.c.toFixed(0)} cents a point. Prices are from the Columbus, Ohio store we checked on ${checkedDate}; a north Georgia store priced by The Points Guy in 2026 gave the same ranking.`,
+    answer: `By value per point, ${BEST.item} at ${BEST.points} points: ${usd(BEST.size!.price)} of food, about ${BEST.c.toFixed(0)} cents a point. The weakest of those we priced is ${WORST.item.toLowerCase()} at ${WORST.points} points, about ${WORST.c.toFixed(0)} cents a point. Prices are from the Columbus, Ohio store we checked on ${checkedDate}; a north Georgia store priced by The Points Guy in 2026 also put Bread Bites first and the pizza second.`,
   },
   {
     question: 'Is it better to save for the free pizza or spend points early?',
@@ -625,7 +625,7 @@ export default function RewardsPage() {
           <Link href="/posts/how-to-save-money-on-pizza-delivery" className={LINK}>
             money-saving guide
           </Link>{' '}
-          ranks all eleven ways to cut the total.
+          prices one family order three ways.
         </p>
       </section>
 

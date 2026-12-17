@@ -17,12 +17,12 @@ import { getPost, getRelatedPosts, postSlugs } from '@/lib/content';
 import { withHeadingIds, type PostHeading } from '@/lib/post-headings';
 import { getAuthor } from '@/data/authors';
 import type { Author, Post } from '@/data/types';
-import { CURRENCY_SYMBOL, NOT_AFFILIATED_SHORT } from '@/lib/site-config';
+import { CURRENCY_SYMBOL } from '@/lib/site-config';
 import { formatLongDate, toIsoDate, withCurrentMonthYear } from '@/lib/utils/date';
 
 /** The research pages, linked from every guide. */
 const RESEARCH = [
-  { href: '/menus-prices', label: 'Menu prices, checked in store' },
+  { href: '/menus-prices', label: 'Menu prices from a real cart' },
   { href: '/coupons', label: 'Every deal, worked out' },
   { href: '/delivery-near-me', label: 'What delivery really costs' },
   { href: '/hours', label: 'Store hours, day by day' },
@@ -161,7 +161,7 @@ function Faqs({ post, variant }: { post: Post; variant: NonNullable<Post['layout
   if (variant === 'centered') {
     return (
       <section aria-labelledby={id} className="mt-12">
-        <FaqHeading id={id}>What readers ask</FaqHeading>
+        <FaqHeading id={id}>Common questions</FaqHeading>
         <ol className="mt-6 space-y-5">
           {f.map((q, i) => (
             <li key={q.question} className="flex gap-4">
@@ -349,17 +349,19 @@ function Closing({ post }: { post: Post }) {
   );
 }
 
-function AfterFaq({ author }: { author?: Author }) {
+function AfterFaq({ author, diet }: { author?: Author; diet: boolean }) {
   return (
     <>
       {author ? (
         <div className="mt-12">
-          <AuthorBio author={author} variant="full" />
+          <AuthorBio author={author} />
         </div>
       ) : null}
-      <p className={`mt-8 ${EDGE} bg-[#F9FAFB] p-4 text-[13px] leading-relaxed ${MUTED}`}>
-        {NOT_AFFILIATED_SHORT} This guide is general consumer information and is not financial, dietary or medical advice.
-      </p>
+      {diet ? (
+        <p className={`mt-8 ${EDGE} bg-[#F9FAFB] p-4 text-[13px] leading-relaxed ${MUTED}`}>
+          General information, not dietary or medical advice. Check allergens with your store before you order.
+        </p>
+      ) : null}
     </>
   );
 }
@@ -433,7 +435,7 @@ export default async function PostPage({ params }: Props) {
           <Closing post={post} />
           <Faqs post={post} variant="banner" />
           <ResearchCards />
-          <AfterFaq author={author} />
+          <AfterFaq author={author} diet={post.category === 'Nutrition'} />
         </div>
       </>
     );
@@ -472,7 +474,7 @@ export default async function PostPage({ params }: Props) {
               <Body html={html} />
               <Closing post={post} />
               <Faqs post={post} variant="centered" />
-              <AfterFaq author={author} />
+              <AfterFaq author={author} diet={post.category === 'Nutrition'} />
             </div>
           </div>
         </div>
@@ -532,7 +534,7 @@ export default async function PostPage({ params }: Props) {
           <div className="mt-12">
             <ResearchList title="Where our numbers live" />
           </div>
-          <AfterFaq author={author} />
+          <AfterFaq author={author} diet={post.category === 'Nutrition'} />
         </div>
       </>
     );
@@ -579,7 +581,7 @@ export default async function PostPage({ params }: Props) {
               <Body html={html} />
               <Closing post={post} />
               <Faqs post={post} variant="ribbon" />
-              <AfterFaq author={author} />
+              <AfterFaq author={author} diet={post.category === 'Nutrition'} />
             </div>
             <aside className="hidden lg:block">
               <div className="sticky top-28 space-y-5">
@@ -619,7 +621,7 @@ export default async function PostPage({ params }: Props) {
           <Closing post={post} />
           <Faqs post={post} variant="stacked" />
           <ResearchCards />
-          <AfterFaq author={author} />
+          <AfterFaq author={author} diet={post.category === 'Nutrition'} />
         </div>
       </>
     );
@@ -650,7 +652,7 @@ export default async function PostPage({ params }: Props) {
               <Body html={html} />
               <Closing post={post} />
               <Faqs post={post} variant="split" />
-              <AfterFaq author={author} />
+              <AfterFaq author={author} diet={post.category === 'Nutrition'} />
             </div>
             <aside className="hidden lg:block">
               <div className="sticky top-28 space-y-5">
@@ -679,7 +681,7 @@ export default async function PostPage({ params }: Props) {
             </h2>
             <div className="mx-auto mt-10 grid max-w-[1240px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r) => (
-                <PostCard key={r.slug} post={r} flat />
+                <PostCard key={r.slug} post={r} flat brief />
               ))}
             </div>
           </section>
