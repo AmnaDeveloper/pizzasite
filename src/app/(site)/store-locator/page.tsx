@@ -80,6 +80,48 @@ const NO_ADDRESS = [
   },
 ];
 
+/* ── New Year 2026 to 2027: figures from the same store sample ─────────── */
+const share = (n: number, of: number) => Math.round((n / of) * 100);
+const THU = STORES.map((s) => s.days.thursday).filter((x): x is [number, number] => Boolean(x));
+const FRI = STORES.map((s) => s.days.friday).filter((x): x is [number, number] => Boolean(x));
+const NYE = {
+  midnight: share(THU.filter(([, c]) => c === 1440).length, THU.length),
+  later: share(THU.filter(([, c]) => c > 1440).length, THU.length),
+  earlier: share(THU.filter(([, c]) => c < 1440).length, THU.length),
+};
+const NYD = {
+  at1030: share(FRI.filter(([o]) => o === 630).length, FRI.length),
+  at10: share(FRI.filter(([o]) => o === 600).length, FRI.length),
+  by1030: share(FRI.filter(([o]) => o <= 630).length, FRI.length),
+};
+
+const NEW_YEAR_STEPS = [
+  ['Check the store that serves you, not the nearest one', 'Enter your full address on dominos.com or in the app. The store it picks is the one whose hours matter, and on a holiday its page is where an owner’s changed hours show up first.'],
+  ['Order early, or pick a later time now', 'The app and website let you choose a later time for an order. Placing it in the afternoon means you are not competing with the rush at 10 or 11pm.'],
+  ['Have a second store ready', 'If your store stops taking orders, another store in the same city may close later. The table further down shows how often that happens.'],
+  ['Go carryout if delivery is slow', 'On a busy night, carryout skips the queue for drivers and keeps the carryout price. Carside brings it to your parked car.'],
+  ['Call to be sure', 'For a party order on the 31st, a short call to the store a day or two before is the only answer that is sure to be current.'],
+] as const;
+
+const NEW_YEAR_FAQS = [
+  {
+    question: `Is ${BRAND.name} open on New Year’s Eve 2026?`,
+    answer: `Most stores are expected to open, but each owner sets holiday hours, so check your own store. On a normal Thursday, which is what December 31, 2026 falls on, ${NYE.midnight}% of the ${N} stores we sampled closed at midnight and ${NYE.later}% stayed open later.`,
+  },
+  {
+    question: `Is ${BRAND.name} open on New Year’s Day 2027?`,
+    answer: `Many stores are, but some open late or close for the day, and ${BRAND.name} does not publish one schedule. January 1, 2027 is a Friday; on a normal Friday ${NYD.by1030}% of the stores in our sample opened by 10:30am.`,
+  },
+  {
+    question: `What time does ${BRAND.name} close on New Year’s Eve?`,
+    answer: `There is no national closing time. A store that closes at midnight on a normal Thursday will not be delivering when the ball drops, and a holiday change can make it earlier. Look at your store’s hours for December 31 on its page, then call if you are planning around it.`,
+  },
+  {
+    question: `How do I find a ${BRAND.name} that is open now?`,
+    answer: `Enter your address on dominos.com or in the app; it shows the store that serves you and whether it is taking orders. For carryout you can choose any store, so if yours has closed, try a second address in the same city.`,
+  },
+];
+
 const FAQS = [
   {
     question: 'Why is my order coming from a store that is not the closest one?',
@@ -122,7 +164,7 @@ export default function StoreLocatorPage() {
   const max = TOP_STATES[0][1];
   return (
     <MontserratScope className="-mb-20">
-      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema(FAQS)]} />
+      <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema([...NEW_YEAR_FAQS, ...FAQS])]} />
       <div className={WHITE}>
         <div className="mx-auto max-w-5xl px-4">
           <Breadcrumbs crumbs={CRUMBS} />
@@ -170,6 +212,64 @@ export default function StoreLocatorPage() {
           </figure>
         </div>
       </header>
+
+      {/* ── New Year 2026 to 2027 (added December 2026) ─────────────────── */}
+      <section aria-labelledby="new-year" className={`${GRAY} ${BAND}`}>
+        <SectionHead
+          id="new-year"
+          title={`Finding an open ${BRAND.name} on New Year’s Eve and New Year’s Day`}
+          sub={`${BRAND.name} names New Year’s Eve, Halloween and Valentine’s Day as typically three of its busiest days, and every store owner sets their own holiday hours.`}
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-px bg-[#E5E7EB] md:grid-cols-2">
+          <div className={`${WHITE} p-6`}>
+            <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-brand">Thursday, December 31, 2026</p>
+            <p className={`mt-2 text-[1.35rem] font-extrabold uppercase leading-tight ${INK}`}>New Year’s Eve</p>
+            <p className={`mt-4 text-[2.4rem] font-extrabold leading-none tabular-nums text-navy-dark`}>{NYE.midnight}%</p>
+            <p className={`mt-1 text-[14px] ${MUTED}`}>of sampled stores close at midnight on a normal Thursday</p>
+            <p className={`mt-4 text-[15.5px] leading-[1.7] ${BODY}`}>
+              Another {NYE.later}% stay open past midnight and {NYE.earlier}% close at 11pm or earlier. So at most stores
+              the last orders go in before the countdown. A holiday change can move that either way, so look at the hours for the 31st itself.
+            </p>
+          </div>
+          <div className={`${WHITE} p-6`}>
+            <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-brand">Friday, January 1, 2027</p>
+            <p className={`mt-2 text-[1.35rem] font-extrabold uppercase leading-tight ${INK}`}>New Year’s Day</p>
+            <p className={`mt-4 text-[2.4rem] font-extrabold leading-none tabular-nums text-navy-dark`}>{NYD.by1030}%</p>
+            <p className={`mt-1 text-[14px] ${MUTED}`}>of sampled stores open by 10:30am on a normal Friday</p>
+            <p className={`mt-4 text-[15.5px] leading-[1.7] ${BODY}`}>
+              {NYD.at1030}% open at 10:30am and {NYD.at10}% at 10am. After a late New Year’s Eve, some owners open later or
+              stay closed, so do not plan a lunch order around the normal time without checking.
+            </p>
+          </div>
+        </div>
+        <ol className="mx-auto mt-10 max-w-4xl space-y-5">
+          {NEW_YEAR_STEPS.map(([t, d], i) => (
+            <li key={t} className="flex gap-4">
+              <span className="flex h-9 w-9 flex-none items-center justify-center bg-navy text-[15px] font-extrabold text-white">{i + 1}</span>
+              <div>
+                <p className={`text-[16.5px] font-bold ${INK}`}>{t}</p>
+                <p className={`mt-1 text-[15px] leading-[1.7] ${BODY}`}>{d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <dl className="mx-auto mt-12 max-w-4xl divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+          {NEW_YEAR_FAQS.map((f) => (
+            <div key={f.question} className="py-5">
+              <dt className={`text-[16.5px] font-bold ${INK}`}>{f.question}</dt>
+              <dd className={`mt-2 text-[15px] leading-[1.7] ${BODY}`}>{f.answer}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className={`mx-auto mt-8 max-w-4xl text-[14px] leading-relaxed ${MUTED}`}>
+          Figures are the regular Thursday and Friday hours posted on {N} store pages, read on {formatLongDate(SAMPLE.checkedOn)};
+          holiday hours are set later by each owner. Busiest days from{' '}
+          <a href="https://media.dominos.com/assets/files/dominos-101-fun-facts.pdf" rel="noopener" className="underline">{BRAND.name} 101 fun facts</a>;
+          owners setting holiday hours from a {BRAND.name} spokesperson quoted by{' '}
+          <a href="https://www.aol.com/lifestyle/heres-deal-dominos-christmas-hours-150000540.html" rel="noopener" className="underline">Good Housekeeping</a>.
+          Weekly patterns are on our <Link href="/hours" className={LINK}>hours page</Link>.
+        </p>
+      </section>
 
       {/* ── Two ways in ─────────────────────────────────────────────────── */}
       <section aria-labelledby="ways" className={`${GRAY} ${BAND}`}>

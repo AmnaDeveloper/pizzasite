@@ -16,7 +16,7 @@ export const PAGE_DATES = {
   '/rewards': '2026-12-17',
   '/hours': '2026-12-17',
   '/drinks': '2026-12-17',
-  '/store-locator': '2026-12-01',
+  '/store-locator': '2026-12-27',
   '/about': '2026-12-17',
   '/team': '2026-12-17',
   '/contact': '2026-12-17',
