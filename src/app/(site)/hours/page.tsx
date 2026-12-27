@@ -160,7 +160,16 @@ const CHECK_STEPS = [
   },
 ];
 
+/* ── New Year's Eve: Thursday closing times from the sample ─────────────── */
+const NYE_SHARES = closeShares('thursday');
+const NYE_MAX = Math.max(...NYE_SHARES.map((b) => b.pct));
+const NYD_FRI = dayStats('friday');
+
 const FAQS = [
+  {
+    question: `What time should I order ${BRAND.name} on New Year’s Eve?`,
+    answer: `December 31, 2026 is a Thursday, and on a normal Thursday ${NYE_SHARES.find((b) => b.label === 'Midnight')?.pct}% of the stores we sampled close at midnight. With our usual margin of 45 minutes for delivery, that means ordering by about 11:15pm, and earlier is safer on one of ${BRAND.name}’s busiest nights. Check your store’s hours for the 31st itself, since owners can change them.`,
+  },
   {
     question: `What time does ${BRAND.name} open?`,
     answer: `Most stores open at ${clock(OPEN_MEDIAN)} or ${clock(OPEN_SECOND.time)}. In our sample of ${N} stores, ${OPEN_AT_MEDIAN}% opened at ${clock(OPEN_MEDIAN)}, ${OPEN_SECOND.pct}% at ${clock(OPEN_SECOND.time)}, and the earliest at ${clock(OPEN_EARLIEST)}. ${SAME_OPEN_ALL_WEEK}% of stores open at the same time every day of the week.`,
@@ -502,6 +511,39 @@ export default function HoursPage() {
           </Link>
           .
         </p>
+        {/* ── New Year's Eve closing times (added December 2026) ────────── */}
+        <div className={`mx-auto mt-12 max-w-5xl ${EDGE} ${WHITE} p-6 sm:p-8`}>
+          <h3 className={`text-[18px] font-extrabold uppercase ${INK}`}>When stores close on New Year’s Eve</h3>
+          <p className={`mt-2 text-[15px] leading-relaxed ${BODY}`}>
+            December 31, 2026 is a Thursday. These are the normal Thursday closing times of the {N} stores in our sample, the
+            starting point for any holiday change an owner makes.
+          </p>
+          <ul className="mt-6 space-y-3">
+            {NYE_SHARES.map((b) => (
+              <li key={b.label} className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-[14.5px]">
+                <span className={`font-semibold ${INK}`}>{b.label}</span>
+                <span className="h-5 bg-[#E5E7EB]">
+                  <span className="block h-5 bg-navy" style={{ width: `${(b.pct / NYE_MAX) * 100}%` }} />
+                </span>
+                <span className={`text-right font-bold tabular-nums ${INK}`}>{b.pct}%</span>
+              </li>
+            ))}
+          </ul>
+          <p className={`mt-6 text-[15px] leading-relaxed ${BODY}`}>
+            Using the margin we suggest for any night, 45 minutes before close for delivery and 30 for carryout, a midnight
+            store needs your delivery order by about 11:15pm. {BRAND.name}’s{' '}
+            <a href="https://media.dominos.com/assets/files/dominos-101-fun-facts.pdf" rel="noopener" className={LINK}>
+              fact sheet
+            </a>{' '}
+            names New Year’s Eve as typically one of its three busiest days, so ordering earlier, or picking a later time when you
+            order, is safer. On Friday, January 1, the normal opening time is {clock(NYD_FRI.open)}, but some owners open later
+            after a late night. More on finding an open store that night is in our{' '}
+            <Link href="/store-locator" className={LINK}>
+              store locator guide
+            </Link>
+            .
+          </p>
+        </div>
       </section>
 
       <AdSlot slotId="hours-mid" className="bg-[#F9FAFB] py-4" />
